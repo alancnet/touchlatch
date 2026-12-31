@@ -1,6 +1,80 @@
 # TouchLatch
 
-A touch lock for Android whose whole interface is a floating padlock button. Lock the screen and it stays visible and
-running, but touches do nothing until you enter your PIN or pattern.
+A touch lock for Android whose whole interface is a floating padlock. Lock it, and what is on the screen stays visible
+and keeps running, but touches do nothing until you enter your PIN or pattern. For a video in a child's hands, a recipe
+on the counter, or a phone in a pocket with the screen on.
 
-Work in progress: this is the starting scaffold.
+## Using it
+
+Opening TouchLatch shows the padlock over whatever is on the screen. Drag it anywhere; it settles on the nearer side.
+Tap it for its menu:
+
+- **Lock** blocks touch. The padlock turns gold and closes. You can still drag it.
+- **Settings** sets the unlock code, a PIN or a pattern. You need one before you can lock.
+- **Close** removes the padlock. Open TouchLatch again to bring it back.
+
+While locked, tap the padlock and choose **Unlock** to enter the code. If the right code isn't entered within 5 seconds,
+the entry goes away and touch stays locked.
+
+## Installing
+
+TouchLatch needs Android 14 or later.
+
+1. Download the APK from the releases page and open it on your phone. Android may ask you to allow installs from the app
+   you opened it with.
+2. Open TouchLatch. It leads you to the one permission it needs.
+3. In accessibility settings, choose TouchLatch and turn it on. The padlock appears.
+
+Android may call this a restricted setting, because the app didn't come from a store. If so, open TouchLatch's app info,
+tap the menu in the top corner, choose **Allow restricted settings**, and turn it on again. That choice may only appear
+after you have tried once.
+
+## Permissions
+
+TouchLatch is an **accessibility service**. That is the only way an ordinary Android app can hold back every touch,
+including the Home and Back gestures and the notification shade. Android's warning for these services is broad. This is
+what TouchLatch does with it:
+
+- It shows the padlock over other apps.
+- While locked, it receives touches in place of the rest of the phone, and throws away those that aren't for the padlock.
+- While locked, it is told the name of each window that opens, to notice the power menu and emergency calls.
+
+It can't read what is on your screen, and it has no internet access. The code is kept only as a salted hash.
+
+## What it can't block
+
+- **Buttons.** The power and volume buttons keep working, with everything they do, such as a double press for the camera.
+- **The power menu and emergency calls.** Touch works in them, on purpose, and is blocked again when you leave them.
+  Someone can leave the app you locked this way, but touch is then blocked wherever they end up.
+- **The phone's lock screen.** TouchLatch steps aside there so that you can always unlock the phone. Touch is blocked
+  again afterward.
+- **Voice, keyboards and other devices.** An assistant, a connected keyboard, or a computer controlling the phone can
+  still do things.
+- **Screen readers.** While one such as TalkBack explores by touch, Android doesn't let TouchLatch receive every touch.
+  A see-through layer still blocks apps, but system gestures may work.
+
+An incoming call or an alarm can't be answered or stopped by touch while locked. Unlock first, or use the buttons.
+
+It is a touch lock, not security for your phone: restarting the phone clears it, on purpose, and so does a crash. Keep
+using your phone's own screen lock.
+
+## Building
+
+You need JDK 17 and the Android SDK (platform 36).
+
+```
+./gradlew testDebugUnitTest assembleDebug
+```
+
+For a signed release build, put `storeFile`, `storePassword`, `keyAlias` and `keyPassword` in a properties file, name it
+in the `TOUCHLATCH_SIGNING` environment variable (or call it `signing.properties` and keep it here, where git ignores
+it), and run `./gradlew assembleRelease`.
+
+The code, in `app/src/main/java/net/alanc/touchlatch`:
+
+- `lock`: the lock's state, its timeout and the stored code
+- `unlock`: the ways to unlock; a new one implements `UnlockMethod` and joins `UnlockMethods.all`
+- `overlay`: the padlock, its menu and the code entry
+- `service`: the accessibility service that ties them together
+- `settings`: the setup and settings screens
+- `Config.kt` and `res/values/colors.xml`: everything adjustable

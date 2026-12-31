@@ -13,8 +13,8 @@ object Config {
     const val MAX_PIN_DIGITS = 12
     const val MIN_PATTERN_DOTS = 4
 
-    /** PBKDF2 rounds. Checking a code runs on the main thread, so this stays well under a tenth of a second there. */
-    const val HASH_ITERATIONS = 50_000
+    /** PBKDF2 rounds. Checking a code runs on the main thread, so this is kept to a few hundredths of a second. */
+    const val HASH_ITERATIONS = 20_000
 
     /** The padlock: sizes in dp, times in ms. */
     const val PADLOCK_DP = 56f

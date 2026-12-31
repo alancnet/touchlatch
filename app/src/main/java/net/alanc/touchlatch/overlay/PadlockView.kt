@@ -93,7 +93,7 @@ class PadlockView(context: Context) : View(context) {
         val scale = 1 + BREATH_SIZE * breath * breath
         canvas.save()
         canvas.scale(scale, scale)
-        turn.setRotate(at * 360)
+        turn.setRotate(REST_ANGLE + at * 360)
         body.shader.setLocalMatrix(turn)
         canvas.drawCircle(0f, 0f, radius, body)
         canvas.drawCircle(0f, 0f, radius, shade)
@@ -130,6 +130,9 @@ class PadlockView(context: Context) : View(context) {
         const val GLOW = 1.6f
         const val GLYPH = 0.42f
         const val RING_DP = 1.5f
+
+        /** Off the axes: along a row of pixels, the place where the colors meet can show as a thin line. */
+        const val REST_ANGLE = -50f
         const val BREATHS = 2
         const val BREATH_SIZE = 0.06f
     }

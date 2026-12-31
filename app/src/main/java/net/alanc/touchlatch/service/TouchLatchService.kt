@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.res.Configuration
+import android.telecom.TelecomManager
 import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.View
@@ -15,6 +16,7 @@ import android.view.accessibility.AccessibilityEvent
 import net.alanc.touchlatch.Config
 import net.alanc.touchlatch.R
 import net.alanc.touchlatch.lock.CodeStore
+import net.alanc.touchlatch.lock.EmergencyWatch
 import net.alanc.touchlatch.lock.HandlerTimer
 import net.alanc.touchlatch.lock.LockController
 import net.alanc.touchlatch.lock.LockState
@@ -29,13 +31,14 @@ import net.alanc.touchlatch.settings.SettingsActivity
  * Shows the padlock and blocks touch while locked, in two layers:
  *
  * - The service asks for every touch before Android acts on it, system gestures included, and gets it instead of the
- *   rest of the system ([setCapturing]).
+ *   rest of the system ([configureService]).
  * - A see-through window over the whole screen, the shield, takes any touch that gets past that: Android doesn't let a
  *   service capture touch while a screen reader explores by touch.
  *
  * Android undoes both when this process ends, so a crash never leaves touch blocked.
  *
- * On the phone's own lock screen TouchLatch steps aside, so that unlocking the phone and emergency calls always work.
+ * TouchLatch steps aside on the phone's own lock screen, and for the power menu and the emergency calls it leads to, so
+ * that unlocking the phone, turning it off and getting help always work.
  */
 class TouchLatchService : AccessibilityService() {
     private lateinit var code: CodeStore
@@ -45,21 +48,22 @@ class TouchLatchService : AccessibilityService() {
     private lateinit var menu: Menu
     private lateinit var entry: EntryOverlay
     private lateinit var touches: TouchRouter
+    private lateinit var emergency: EmergencyWatch
 
     /** The padlock was opened, and not closed since. */
     private var open = false
 
     /** The screen is off, or on the phone's own lock screen. */
-    private var aside = false
+    private var phoneLocked = false
 
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            aside = when (intent.action) {
+            phoneLocked = when (intent.action) {
                 Intent.ACTION_SCREEN_OFF -> true
                 Intent.ACTION_USER_PRESENT -> false
                 else -> getSystemService(KeyguardManager::class.java).isKeyguardLocked
             }
-            if (aside) lock.cancelEntry()
+            emergency.reset()
             render()
         }
     }
@@ -72,6 +76,7 @@ class TouchLatchService : AccessibilityService() {
         menu = Menu(this)
         entry = EntryOverlay(this) { if (!lock.submit(it)) entry.reject() }
         touches = TouchRouter(entry, menu, padlock)
+        emergency = EmergencyWatch(getSystemService(TelecomManager::class.java)?.systemDialerPackage)
         // Exported, as USER_PRESENT comes from the System UI app. Android lets no ordinary app send any of the three.
         registerReceiver(
             screenReceiver,
@@ -105,7 +110,12 @@ class TouchLatchService : AccessibilityService() {
 
     override fun onMotionEvent(event: MotionEvent) = touches.route(event)
 
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
+    /** A window came to the front. Only its app and class names are looked at, and only while locked. */
+    override fun onAccessibilityEvent(event: AccessibilityEvent) {
+        if (!lock.state.isLocked) return
+        emergency.onWindow(event.packageName?.toString().orEmpty(), event.className?.toString().orEmpty())
+        render()
+    }
 
     override fun onInterrupt() = Unit
 
@@ -140,7 +150,9 @@ class TouchLatchService : AccessibilityService() {
 
     /** Makes the windows match the state. A lock that can't show its padlock or its entry is dropped, not kept. */
     private fun render() {
-        val showing = open && !aside
+        if (!lock.state.isLocked) emergency.reset()
+        val showing = open && !phoneLocked && !emergency.isActive
+        if (!showing) lock.cancelEntry()
         val blocking = showing && lock.state.isLocked
         if (!showing) menu.close()
         padlock.locked = lock.state.isLocked
@@ -157,15 +169,17 @@ class TouchLatchService : AccessibilityService() {
         val entering = showing && lock.state == LockState.ENTERING
         val entryShown = if (entering && method != null) entry.show(method) else { entry.hide(); false }
 
-        setCapturing(blocking)
+        configureService(capture = blocking, watchWindows = lock.state.isLocked)
         if (blocking && !padlockShown || entering && !entryShown) lock.release()
     }
 
-    private fun setCapturing(on: Boolean) {
-        val sources = if (on) TOUCH_SOURCES else 0
+    private fun configureService(capture: Boolean, watchWindows: Boolean) {
+        val sources = if (capture) TOUCH_SOURCES else 0
+        val events = if (watchWindows) AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED else 0
         val info = serviceInfo ?: return
-        if (info.motionEventSources == sources) return
+        if (info.motionEventSources == sources && info.eventTypes == events) return
         info.motionEventSources = sources
+        info.eventTypes = events
         serviceInfo = info
     }
 
