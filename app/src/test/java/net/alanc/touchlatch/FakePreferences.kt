@@ -1,4 +1,4 @@
-package net.alanc.touchlatch.lock
+package net.alanc.touchlatch
 
 import android.content.SharedPreferences
 import java.lang.reflect.Proxy

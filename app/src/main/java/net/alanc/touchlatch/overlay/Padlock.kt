@@ -14,6 +14,7 @@ import net.alanc.touchlatch.overlay.Placement.Box
 import net.alanc.touchlatch.overlay.Placement.Point
 import net.alanc.touchlatch.overlay.Placement.Rest
 import net.alanc.touchlatch.overlay.Placement.Side
+import net.alanc.touchlatch.settings.Choice
 import kotlin.math.roundToInt
 
 /**
@@ -21,7 +22,12 @@ import kotlin.math.roundToInt
  * takes them, so that the glow never gets in the way of the app below. It can be dragged anywhere, and glides to the
  * nearer side when let go.
  */
-class Padlock(private val context: Context, private val onTap: () -> Unit, private val onDrag: () -> Unit) {
+class Padlock(
+    private val context: Context,
+    private val transparency: Choice,
+    private val onTap: () -> Unit,
+    private val onDrag: () -> Unit,
+) {
     private val drawingSize = context.px(Config.PADLOCK_WINDOW_DP)
     private val touchSize = context.px(Config.PADLOCK_TOUCH_DP)
     private val margin = context.px(Config.PADLOCK_MARGIN_DP)
@@ -86,11 +92,18 @@ class Padlock(private val context: Context, private val onTap: () -> Unit, priva
         window.move(box.left, box.top)
     }
 
+    /** Takes on the transparency chosen in Settings. Only the drawing does: touches go to a window of their own. */
+    fun applyTransparency() {
+        drawing.animate().alpha(opacity)
+    }
+
+    private val opacity get() = 1 - transparency.value / 100f
+
     private fun popIn() {
         drawing.alpha = 0f
         drawing.scaleX = 0.5f
         drawing.scaleY = 0.5f
-        drawing.animate().alpha(1f).scaleX(1f).scaleY(1f)
+        drawing.animate().alpha(opacity).scaleX(1f).scaleY(1f)
             .setDuration(Config.PADLOCK_GLIDE_MS).setInterpolator(OvershootInterpolator())
     }
 

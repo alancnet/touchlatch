@@ -4,6 +4,7 @@ import android.app.Activity
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -12,16 +13,14 @@ import android.widget.RadioGroup
 import android.widget.TextView
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
-import net.alanc.touchlatch.Config
 import net.alanc.touchlatch.R
 import net.alanc.touchlatch.lock.CodeStore
-import net.alanc.touchlatch.lock.EntryTimeout
 import net.alanc.touchlatch.service.TouchLatchService
 import net.alanc.touchlatch.unlock.EntryView
 import net.alanc.touchlatch.unlock.UnlockMethod
 import net.alanc.touchlatch.unlock.UnlockMethods
 
-/** Sets the unlock code, entered twice, and how long there is to enter it. Not available while locked. */
+/** Sets the unlock code, entered twice, and the [Choices]. Not available while locked. */
 class SettingsActivity : Activity() {
     private lateinit var code: CodeStore
     private lateinit var status: TextView
@@ -47,7 +46,14 @@ class SettingsActivity : Activity() {
             button.setOnClickListener { enterCode(method) }
             methods.addView(button)
         }
-        showTimeouts(EntryTimeout(this))
+        val saved = Choices(this)
+        addChoice(R.string.timeout_title, saved.entryTimeoutSeconds, { getString(R.string.timeout_seconds, it) })
+        addChoice(
+            R.string.transparency_title,
+            saved.padlockTransparency,
+            { if (it == 0) getString(R.string.transparency_none) else getString(R.string.transparency_percent, it) },
+            TouchLatchService::refreshPadlock,
+        )
         showMethods()
     }
 
@@ -56,16 +62,25 @@ class SettingsActivity : Activity() {
         if (TouchLatchService.isLocked) finish()
     }
 
-    private fun showTimeouts(timeout: EntryTimeout) {
-        val group = findViewById<RadioGroup>(R.id.timeouts)
-        Config.ENTRY_TIMEOUTS_S.forEach { seconds ->
-            val button = layoutInflater.inflate(R.layout.timeout_button, group, false) as RadioButton
+    /** Adds a row of buttons for [choice], and calls [onChange] once another is chosen. */
+    private fun addChoice(title: Int, choice: Choice, name: (Int) -> String, onChange: () -> Unit = {}) {
+        val list = findViewById<ViewGroup>(R.id.choice_list)
+        val row = layoutInflater.inflate(R.layout.choice, list, false)
+        row.findViewById<TextView>(R.id.choice_title).setText(title)
+        val group = row.findViewById<RadioGroup>(R.id.choice_options)
+        for (option in choice.options) {
+            val button = layoutInflater.inflate(R.layout.choice_button, group, false) as RadioButton
             button.id = View.generateViewId()
-            button.text = getString(R.string.timeout_seconds, seconds)
+            button.text = name(option)
             group.addView(button)
-            button.isChecked = seconds == timeout.seconds
-            button.setOnClickListener { if (TouchLatchService.isLocked) finish() else timeout.seconds = seconds }
+            button.isChecked = option == choice.value
+            button.setOnClickListener {
+                if (TouchLatchService.isLocked) return@setOnClickListener finish()
+                choice.value = option
+                onChange()
+            }
         }
+        list.addView(row)
     }
 
     private fun showMethods() {

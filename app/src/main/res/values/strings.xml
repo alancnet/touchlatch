@@ -16,7 +16,7 @@
     <string name="pattern_rule">Connect at least 4 dots</string>
     <string name="pattern_entry">Pattern entry</string>
 
-    <string name="settings_title">Unlock code</string>
+    <string name="settings_title">Settings</string>
     <string name="no_code">Choose how to unlock. You need a code before you can lock.</string>
     <string name="current_code">Unlocks with: %s</string>
     <string name="use_method">Use a %s</string>
@@ -26,6 +26,9 @@
     <string name="no_match">That didn\'t match. Enter a new %s</string>
     <string name="timeout_title">Time to enter the code</string>
     <string name="timeout_seconds">%d s</string>
+    <string name="transparency_title">Padlock transparency</string>
+    <string name="transparency_none">Solid</string>
+    <string name="transparency_percent">%d%%</string>
     <string name="not_saved">The code could not be saved. Try again.</string>
 
     <string name="setup_title">One permission to turn on</string>

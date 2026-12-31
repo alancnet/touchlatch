@@ -1,5 +1,6 @@
 package net.alanc.touchlatch.lock
 
+import net.alanc.touchlatch.fakePreferences
 import net.alanc.touchlatch.unlock.PinMethod
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

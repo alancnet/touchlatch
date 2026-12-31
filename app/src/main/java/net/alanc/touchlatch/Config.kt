@@ -6,6 +6,10 @@ object Config {
     val ENTRY_TIMEOUTS_S = listOf(5, 10, 15, 30)
     const val DEFAULT_ENTRY_TIMEOUT_S = 10
 
+    /** How see-through the padlock is, in percent. Never 100: the padlock is the only way to unlock. */
+    val PADLOCK_TRANSPARENCIES = listOf(0, 25, 50, 75)
+    const val DEFAULT_PADLOCK_TRANSPARENCY = 0
+
     /** How dark the screen gets behind the entry interface (0 is not at all, 1 is black). */
     const val ENTRY_DIM = 0.3f
     const val ENTRY_FADE_MS = 150L

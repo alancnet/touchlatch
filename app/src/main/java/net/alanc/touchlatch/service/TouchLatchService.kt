@@ -17,7 +17,6 @@ import android.view.accessibility.AccessibilityEvent
 import net.alanc.touchlatch.R
 import net.alanc.touchlatch.lock.CodeStore
 import net.alanc.touchlatch.lock.EmergencyWatch
-import net.alanc.touchlatch.lock.EntryTimeout
 import net.alanc.touchlatch.lock.HandlerTimer
 import net.alanc.touchlatch.lock.LockController
 import net.alanc.touchlatch.lock.LockState
@@ -26,6 +25,7 @@ import net.alanc.touchlatch.overlay.Menu
 import net.alanc.touchlatch.overlay.OverlayWindow
 import net.alanc.touchlatch.overlay.Padlock
 import net.alanc.touchlatch.overlay.TouchRouter
+import net.alanc.touchlatch.settings.Choices
 import net.alanc.touchlatch.settings.SettingsActivity
 
 /**
@@ -87,9 +87,10 @@ class TouchLatchService : AccessibilityService() {
         reception = null
         configureService(capture = false, watchWindows = false)
         code = CodeStore(this)
-        lock = LockController(code, HandlerTimer(), EntryTimeout(this)::millis) { render() }
+        val choices = Choices(this)
+        lock = LockController(code, HandlerTimer(), { choices.entryTimeoutSeconds.value * 1_000L }) { render() }
         shield = OverlayWindow(this, View(this), LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
-        padlock = Padlock(this, onTap = ::onPadlockTap, onDrag = { menu.hide() })
+        padlock = Padlock(this, choices.padlockTransparency, onTap = ::onPadlockTap, onDrag = { menu.hide() })
         menu = Menu(this)
         entry = EntryOverlay(this) { if (!lock.submit(it)) entry.reject() }
         touches = TouchRouter(entry, padlock)
@@ -221,6 +222,11 @@ class TouchLatchService : AccessibilityService() {
         fun openPadlock() {
             openWhenConnected = true
             instance?.open()
+        }
+
+        /** The padlock's transparency was changed. */
+        fun refreshPadlock() {
+            instance?.padlock?.applyTransparency()
         }
     }
 }

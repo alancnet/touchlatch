@@ -10,8 +10,8 @@ Opening TouchLatch shows the padlock over whatever is on the screen. Drag it any
 Tap it for its menu:
 
 - **Lock** blocks touch. The padlock turns gold and closes. You can still drag it.
-- **Settings** sets the unlock code, a PIN or a pattern, and how long you get to enter it. You need a code before you can
-  lock.
+- **Settings** sets the unlock code, a PIN or a pattern, how long you get to enter it, and how see-through the padlock is.
+  You need a code before you can lock.
 - **Close** removes the padlock. Open TouchLatch again to bring it back.
 
 While locked, tap the padlock to enter the code. If the right code isn't entered in time, 10 seconds unless you choose
