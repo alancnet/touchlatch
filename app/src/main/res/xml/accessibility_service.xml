@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Asks for no accessibility events and no window content: only to show the padlock and to hold back touches. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:canRetrieveWindowContent="false"
+    android:description="@string/service_description"
+    android:settingsActivity="net.alanc.touchlatch.settings.SettingsActivity"
+    android:summary="@string/service_summary" />

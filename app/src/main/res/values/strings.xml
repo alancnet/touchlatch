@@ -1,4 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">TouchLatch</string>
+
+    <string name="lock">Lock</string>
+    <string name="unlock">Unlock</string>
+    <string name="settings">Settings</string>
+    <string name="close">Close</string>
+    <string name="padlock_unlocked">TouchLatch, touch is unlocked</string>
+    <string name="padlock_locked">TouchLatch, touch is locked</string>
+
+    <string name="pin">PIN</string>
+    <string name="pin_rule">Use at least 4 digits</string>
+    <string name="delete">Delete</string>
+    <string name="done">Done</string>
+    <string name="pattern">Pattern</string>
+    <string name="pattern_rule">Connect at least 4 dots</string>
+    <string name="pattern_entry">Pattern entry</string>
+
+    <string name="settings_title">Unlock code</string>
+    <string name="no_code">Choose how to unlock. You need a code before you can lock.</string>
+    <string name="current_code">Unlocks with: %s</string>
+    <string name="use_method">Use a %s</string>
+    <string name="change_code">Change %s</string>
+    <string name="enter_new">Enter a new %s</string>
+    <string name="enter_again">Enter the same %s again</string>
+    <string name="no_match">That didn\'t match. Enter a new %s</string>
+    <string name="not_saved">The code could not be saved. Try again.</string>
+
+    <string name="setup_title">One permission to turn on</string>
+    <string name="setup_why">TouchLatch is an accessibility service. That is the only kind of Android app that can hold back every touch, including the Home and Back gestures. It doesn\'t read your screen, and it has no internet access.</string>
+    <string name="setup_how">Open accessibility settings, choose TouchLatch, and turn it on. The padlock then appears.</string>
+    <string name="setup_open">Open accessibility settings</string>
+    <string name="setup_restricted">If Android says the setting is restricted: open the app info, tap the menu in its top corner, choose \"Allow restricted settings\", then try again. You may need to try to turn it on once before that choice appears.</string>
+    <string name="setup_app_info">Open app info</string>
+
+    <string name="service_summary">Shows the padlock and holds back touches while locked</string>
+    <string name="service_description">TouchLatch shows a floating padlock over other apps. While you have it locked, it receives every touch in place of your apps and throws it away. It doesn\'t read what is on your screen, and nothing leaves your phone.</string>
 </resources>

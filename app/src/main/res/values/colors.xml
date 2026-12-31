@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The padlock, open and closed. -->
+    <color name="open_1">#2FD6C6</color>
+    <color name="open_2">#3A8DFF</color>
+    <color name="open_3">#2FE6A0</color>
+    <color name="closed_1">#E0A03A</color>
+    <color name="closed_2">#7A5520</color>
+    <color name="closed_3">#F0C060</color>
+    <color name="padlock_highlight">#BFFFFFFF</color>
+    <color name="padlock_shade">#59000000</color>
+    <color name="padlock_ring">#2EFFFFFF</color>
+
+    <!-- Text and glyphs on any of the overlays, and the shadow that keeps them visible on a light screen. -->
+    <color name="on_overlay">#FFFFFF</color>
+    <color name="glyph_shadow">#E6000000</color>
+
+    <color name="menu_background">#F7161B34</color>
+    <color name="pressed">#1FFFFFFF</color>
+    <color name="danger">#FF5A6E</color>
+
+    <!-- Code entry. How strong the dimming is: Config.ENTRY_DIM. -->
+    <color name="entry_dim">#000000</color>
+    <color name="key">#B3161B34</color>
+    <color name="key_pressed">#E63A8DFF</color>
+    <color name="key_edge">#40FFFFFF</color>
+
+    <!-- Settings and setup. -->
+    <color name="screen_background">#0E1226</color>
+    <color name="screen_text">#FFFFFF</color>
+    <color name="screen_text_soft">#B4BBD6</color>
+    <color name="button">#232B52</color>
+</resources>
