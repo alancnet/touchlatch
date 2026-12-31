@@ -8,7 +8,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.res.Configuration
 import android.os.Process
-import android.telecom.TelecomManager
 import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.View
@@ -39,8 +38,8 @@ import net.alanc.touchlatch.settings.SettingsActivity
  * Android undoes both when this process ends. A crash ends it at once ([onCreate]), and a restarted service begins by
  * letting go ([onServiceConnected]), so a crash clears the lock.
  *
- * TouchLatch steps aside on the phone's own lock screen, and for the power menu and the emergency calls it leads to, so
- * that unlocking the phone, turning it off and getting help always work.
+ * TouchLatch steps aside on the phone's own lock screen, and for the power menu and the system's emergency screens, so that
+ * unlocking the phone, turning it off and getting help always work.
  */
 class TouchLatchService : AccessibilityService() {
     private lateinit var code: CodeStore
@@ -68,7 +67,8 @@ class TouchLatchService : AccessibilityService() {
                 Intent.ACTION_USER_PRESENT -> false
                 else -> getSystemService(KeyguardManager::class.java).isKeyguardLocked
             }
-            emergency.reset()
+            // Not when it comes back on: a window that was in front by then has said so already.
+            if (intent.action == Intent.ACTION_SCREEN_OFF) emergency.onScreenOff()
             render()
         }
     }
@@ -94,7 +94,7 @@ class TouchLatchService : AccessibilityService() {
         menu = Menu(this)
         entry = EntryOverlay(this) { if (!lock.submit(it)) entry.reject() }
         touches = TouchRouter(entry, padlock)
-        emergency = EmergencyWatch(getSystemService(TelecomManager::class.java)?.systemDialerPackage)
+        emergency = emergencyWatch(this)
         // Exported, as USER_PRESENT comes from the System UI app. Android lets no ordinary app send any of the three.
         registerReceiver(
             screenReceiver,
@@ -128,9 +128,12 @@ class TouchLatchService : AccessibilityService() {
 
     override fun onMotionEvent(event: MotionEvent) = touches.route(event)
 
-    /** A window came to the front. Only its app and class names are looked at, and only while locked. */
+    /**
+     * A window came to the front. Only its app and class names are looked at, and only while locked. The same event with a
+     * kind of content change is about a part of a window, often one on its way out behind the others.
+     */
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
-        if (!lock.state.isLocked) return
+        if (!lock.state.isLocked || event.contentChangeTypes != 0) return
         emergency.onWindow(event.packageName?.toString().orEmpty(), event.className?.toString().orEmpty())
         render()
     }

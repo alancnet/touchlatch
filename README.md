@@ -40,15 +40,16 @@ what TouchLatch does with it:
 - It shows the padlock over other apps.
 - While locked, it receives touches in place of the rest of the phone, and throws away those that aren't for the padlock.
 - While locked, Android tells it when a window opens, which can include that window's text. TouchLatch looks only at the
-  app and window names, to notice the power menu and emergency calls, and keeps nothing.
+  app and window names and the kind of change, to notice the power menu and emergency calls, and keeps nothing.
 
 It doesn't read what is on your screen, and it has no internet access. The code is kept only as a salted hash.
 
 ## What it can't block
 
 - **Buttons.** The power and volume buttons keep working, with everything they do, such as a double press for the camera.
-- **The power menu and emergency calls.** Touch works in them, on purpose, and is blocked again when you leave them.
-  Someone can leave the app you locked this way, but touch is then blocked wherever they end up.
+- **The power menu and the phone's emergency screens.** Touch works in them, on purpose and however they were opened, and
+  is blocked again when you leave them. Someone can leave the app you locked this way, but touch is then blocked wherever
+  they end up.
 - **The phone's lock screen.** TouchLatch steps aside there so that you can always unlock the phone. Touch is blocked
   again afterward.
 - **Voice, keyboards and other devices.** An assistant, a connected keyboard, or a computer controlling the phone can

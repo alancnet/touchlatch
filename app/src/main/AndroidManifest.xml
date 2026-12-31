@@ -1,6 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Lets the app look up which of these came with the phone, to step aside for the real ones. Grants nothing else. -->
+    <queries>
+        <package android:name="com.android.emergency" />
+        <package android:name="com.android.phone" />
+        <package android:name="com.android.server.telecom" />
+        <package android:name="com.google.android.apps.safetyhub" />
+        <intent>
+            <action android:name="com.android.phone.EmergencyDialer.DIAL" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.DIAL_EMERGENCY" />
+        </intent>
+    </queries>
+
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
