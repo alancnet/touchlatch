@@ -258,12 +258,21 @@ export function startDemo(root, { onLockChange }) {
   padlock.addEventListener('pointerup', letGo);
   padlock.addEventListener('pointercancel', letGo);
 
-  padlock.addEventListener('click', (event) => {
-    const wasDrag = dragged;
-    dragged = false;
-    if (wasDrag) return;
+  const tapPadlock = (byKey) => {
     if (state === 'locked') beginEntry();
-    else if (state === 'unlocked') menu.hidden ? openMenu(event.detail === 0) : closeMenu();
+    else if (state === 'unlocked') menu.hidden ? openMenu(byKey) : closeMenu();
+  };
+  padlock.addEventListener('click', (event) => {
+    if (!dragged) tapPadlock(event.detail === 0);
+    dragged = false;
+  });
+  // A finger is answered here: browsers may leave out the click of a tap that comes soon after a drag.
+  // Without the click, nothing that opens under the finger gets pressed, either.
+  padlock.addEventListener('touchend', (event) => {
+    if (!event.cancelable) return;
+    event.preventDefault();
+    if (!dragged) tapPadlock(false);
+    dragged = false;
   });
 
   // The arrow keys do what a drag does.

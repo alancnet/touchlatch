@@ -50,7 +50,7 @@
 .screen .padlock { cursor: grab; }
 .screen .padlock:active { cursor: grabbing; }
 .screen .padlock:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
-.padlock-ball { position: absolute; inset: calc(-3 * var(--dp)); border-radius: 50%; display: grid; place-items: center; transition: opacity 0.3s; }
+.padlock-ball { pointer-events: none; position: absolute; inset: calc(-3 * var(--dp)); border-radius: 50%; display: grid; place-items: center; transition: opacity 0.3s; }
 .padlock-ball::before { content: ""; position: absolute; inset: -30%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--c1) 48%, transparent), color-mix(in srgb, var(--c2) 18%, transparent) 50%, transparent); }
 .padlock-body { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 90deg, var(--c1), var(--c2), var(--c3), var(--c1)); }
 .padlock-ball::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 calc(1.5 * var(--dp)) rgb(255 255 255 / 0.18); background: radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.15) 20%, transparent 40%), radial-gradient(circle at 70% 80%, rgb(0 0 0 / 0.35), transparent 58%); }
