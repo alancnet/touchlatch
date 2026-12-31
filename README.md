@@ -56,7 +56,8 @@ It doesn't read what is on your screen, and it has no internet access. The code 
   still do things.
 - **Screen readers.** While one such as TalkBack explores by touch, Android doesn't let TouchLatch receive every touch.
   A see-through layer still blocks apps, but system gestures may work. The code entry isn't made for screen readers: a
-  pattern can't be drawn with one, and the time to enter a PIN may be too short.
+  pattern can't be drawn with one, and the time to enter a PIN may be too short. TouchLatch warns you before it locks
+  with one on.
 
 **Not tested:** Emergency SOS and government alerts. Don't count on being able to use or dismiss them by touch while
 locked.

@@ -5,6 +5,9 @@
     <string name="lock">Lock</string>
     <string name="settings">Settings</string>
     <string name="close">Close</string>
+    <string name="screen_reader_warning">A screen reader is on. You may not be able to unlock with it. Restarting the phone clears the lock.</string>
+    <string name="lock_anyway">Lock anyway</string>
+    <string name="cancel">Cancel</string>
     <string name="padlock_unlocked">TouchLatch, touch is unlocked</string>
     <string name="padlock_locked">TouchLatch, touch is locked</string>
 

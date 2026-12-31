@@ -15,6 +15,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager.LayoutParams
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityManager
 import net.alanc.touchlatch.R
 import net.alanc.touchlatch.lock.CodeStore
 import net.alanc.touchlatch.lock.EmergencyWatch
@@ -26,6 +27,7 @@ import net.alanc.touchlatch.overlay.EntryOverlay
 import net.alanc.touchlatch.overlay.Menu
 import net.alanc.touchlatch.overlay.OverlayWindow
 import net.alanc.touchlatch.overlay.Padlock
+import net.alanc.touchlatch.overlay.ScreenReaderWarning
 import net.alanc.touchlatch.overlay.TouchRouter
 import net.alanc.touchlatch.settings.Choices
 import net.alanc.touchlatch.settings.SettingsActivity
@@ -51,6 +53,7 @@ class TouchLatchService : AccessibilityService() {
     private lateinit var padlock: Padlock
     private lateinit var menu: Menu
     private lateinit var entry: EntryOverlay
+    private lateinit var screenReaderWarning: ScreenReaderWarning
     private lateinit var touches: TouchRouter
     private lateinit var emergency: EmergencyWatch
 
@@ -103,6 +106,7 @@ class TouchLatchService : AccessibilityService() {
         padlock = Padlock(this, choices.padlockTransparency, onTap = ::onPadlockTap, onDrag = { menu.hide() })
         menu = Menu(this)
         entry = EntryOverlay(this) { if (!lock.submit(it)) entry.reject() }
+        screenReaderWarning = ScreenReaderWarning(this, onConfirm = ::lockNow)
         touches = TouchRouter(entry, padlock)
         emergency = emergencyWatch(this)
         // Exported, as USER_PRESENT comes from the System UI app. Android lets no ordinary app send any of the three.
@@ -170,10 +174,20 @@ class TouchLatchService : AccessibilityService() {
     }
 
     private fun menuItems() = listOf(
-        Menu.Item(R.drawable.ic_lock, R.string.lock) { if (!lock.lock()) openSettings() },
+        Menu.Item(R.drawable.ic_lock, R.string.lock, action = ::onLockChosen),
         Menu.Item(R.drawable.ic_settings, R.string.settings, action = ::openSettings),
         Menu.Item(R.drawable.ic_close, R.string.close, R.color.danger, ::close),
     )
+
+    private fun onLockChosen() = when {
+        !code.isSet -> openSettings()
+        getSystemService(AccessibilityManager::class.java).isTouchExplorationEnabled -> screenReaderWarning.show()
+        else -> lockNow()
+    }
+
+    private fun lockNow() {
+        if (!lock.lock()) openSettings()
+    }
 
     private fun openSettings() =
         startActivity(Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -186,6 +200,7 @@ class TouchLatchService : AccessibilityService() {
         val blocking = showing && lock.state.isLocked
         if (blocking) watchdog.start()
         if (!showing) menu.close()
+        if (!showing || blocking) screenReaderWarning.close()
         padlock.locked = lock.state.isLocked
 
         // The padlock has to stack above the shield, so it is shown again after it.
