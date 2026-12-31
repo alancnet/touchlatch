@@ -57,8 +57,9 @@ It can't read what is on your screen, and it has no internet access. The code is
 
 An incoming call or an alarm can't be answered or stopped by touch while locked. Unlock first, or use the buttons.
 
-It is a touch lock, not security for your phone: restarting the phone clears it, on purpose, and so does a crash. Keep
-using your phone's own screen lock.
+It is a touch lock, not security for your phone. Restarting the phone clears the lock, on purpose. So does a crash of
+TouchLatch: touch comes back within seconds, and the padlock when you open TouchLatch again. Keep using your phone's own
+screen lock.
 
 ## Building
 
