@@ -25,6 +25,7 @@ interface UnlockMethod {
 
 /** A method's entry interface. */
 interface EntryView {
+    /** Sensitive accessibility data: only true accessibility tools, such as screen readers, may follow what is entered. */
     val view: View
 
     /** The last attempt was wrong: show it, and start over. */

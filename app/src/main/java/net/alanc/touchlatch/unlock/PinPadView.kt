@@ -30,6 +30,7 @@ class PinPadView(context: Context, private val onCode: (String) -> Unit) : ViewG
 
     init {
         setWillNotDraw(false)
+        setAccessibilityDataSensitive(ACCESSIBILITY_DATA_SENSITIVE_YES)
         for (digit in 1..9) addDigit(digit)
         addView(KeyView(context, null, R.drawable.ic_backspace, context.getString(R.string.delete)) { edit { if (isNotEmpty()) setLength(length - 1) } })
         addDigit(0)

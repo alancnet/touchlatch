@@ -35,6 +35,7 @@ class PatternView(context: Context, private val onCode: (String) -> Unit) : View
 
     init {
         contentDescription = context.getString(R.string.pattern_entry)
+        setAccessibilityDataSensitive(ACCESSIBILITY_DATA_SENSITIVE_YES)
         background = GradientDrawable().apply {
             setColor(context.getColor(R.color.pattern_card))
             cornerRadius = context.dp(CARD_RADIUS_DP)
