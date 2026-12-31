@@ -79,10 +79,10 @@ class TouchLatchService : AccessibilityService() {
         code = CodeStore(this)
         lock = LockController(code, HandlerTimer(), Config.ENTRY_TIMEOUT_MS) { render() }
         shield = OverlayWindow(this, View(this), LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
-        padlock = Padlock(this, onTap = ::toggleMenu, onDrag = { menu.hide() })
+        padlock = Padlock(this, onTap = ::onPadlockTap, onDrag = { menu.hide() })
         menu = Menu(this)
         entry = EntryOverlay(this) { if (!lock.submit(it)) entry.reject() }
-        touches = TouchRouter(entry, menu, padlock)
+        touches = TouchRouter(entry, padlock)
         emergency = EmergencyWatch(getSystemService(TelecomManager::class.java)?.systemDialerPackage)
         // Exported, as USER_PRESENT comes from the System UI app. Android lets no ordinary app send any of the three.
         registerReceiver(
@@ -138,19 +138,18 @@ class TouchLatchService : AccessibilityService() {
         render()
     }
 
-    private fun toggleMenu() {
-        if (menu.isOpen) menu.hide() else menu.show(menuItems(), padlock.box)
+    /** Locked, a tap goes straight to the code entry; unlocked, it opens or closes the menu. */
+    private fun onPadlockTap() = when {
+        lock.state.isLocked -> lock.beginEntry()
+        menu.isOpen -> menu.hide()
+        else -> menu.show(menuItems(), padlock.box)
     }
 
-    private fun menuItems() = if (lock.state.isLocked) {
-        listOf(Menu.Item(R.drawable.ic_lock_open, R.string.unlock) { lock.beginEntry() })
-    } else {
-        listOf(
-            Menu.Item(R.drawable.ic_lock, R.string.lock) { if (!lock.lock()) openSettings() },
-            Menu.Item(R.drawable.ic_settings, R.string.settings, action = ::openSettings),
-            Menu.Item(R.drawable.ic_close, R.string.close, R.color.danger, ::close),
-        )
-    }
+    private fun menuItems() = listOf(
+        Menu.Item(R.drawable.ic_lock, R.string.lock) { if (!lock.lock()) openSettings() },
+        Menu.Item(R.drawable.ic_settings, R.string.settings, action = ::openSettings),
+        Menu.Item(R.drawable.ic_close, R.string.close, R.color.danger, ::close),
+    )
 
     private fun openSettings() =
         startActivity(Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -164,7 +163,7 @@ class TouchLatchService : AccessibilityService() {
         if (!showing) menu.close()
         padlock.locked = lock.state.isLocked
 
-        // The padlock and its menu have to stack above the shield, so they are shown again after it.
+        // The padlock has to stack above the shield, so it is shown again after it.
         if (blocking && !shield.isShown) {
             padlock.hide()
             shield.show()

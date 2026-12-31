@@ -13,8 +13,7 @@ Tap it for its menu:
 - **Settings** sets the unlock code, a PIN or a pattern. You need one before you can lock.
 - **Close** removes the padlock. Open TouchLatch again to bring it back.
 
-While locked, tap the padlock and choose **Unlock** to enter the code. If the right code isn't entered within 5 seconds,
-the entry goes away and touch stays locked.
+While locked, tap the padlock to enter the code. If the right code isn't entered within 5 seconds, the entry goes away and touch stays locked.
 
 ## Installing
 

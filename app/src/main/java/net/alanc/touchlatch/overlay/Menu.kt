@@ -47,7 +47,7 @@ class Menu(private val context: Context) {
     private val width = context.px(Config.MENU_WIDTH_DP)
     private var anchor = Box(0, 0, 0, 0)
 
-    val window = OverlayWindow(context, root, width, LayoutParams.WRAP_CONTENT)
+    private val window = OverlayWindow(context, root, width, LayoutParams.WRAP_CONTENT)
 
     /** Showing, and not on its way out. */
     var isOpen = false
