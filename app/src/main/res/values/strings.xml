@@ -22,6 +22,7 @@
     <string name="settings_title">Settings</string>
     <string name="no_code">Choose how to unlock. You need a code before you can lock.</string>
     <string name="current_code">Unlocks with: %s</string>
+    <string name="forgot_code">Forgot it? Restarting the phone clears the lock.</string>
     <string name="use_method">Use a %s</string>
     <string name="change_code">Change %s</string>
     <string name="enter_new">Enter a new %s</string>

@@ -88,6 +88,7 @@ class SettingsActivity : Activity() {
         setEntering(false)
         val current = code.method
         status.text = if (current == null) getString(R.string.no_code) else getString(R.string.current_code, getString(current.label))
+        findViewById<View>(R.id.forgot_code).visibility = if (current == null) View.GONE else View.VISIBLE
         for (i in 0 until methods.childCount) {
             val button = methods.getChildAt(i) as Button
             val method = button.tag as UnlockMethod
