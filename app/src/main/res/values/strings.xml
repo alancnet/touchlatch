@@ -13,7 +13,7 @@
     <string name="pin_rule">Use at least 4 digits</string>
     <string name="delete">Delete</string>
     <string name="done">Done</string>
-    <string name="pattern">Pattern</string>
+    <string name="pattern">pattern</string>
     <string name="pattern_rule">Connect at least 4 dots</string>
     <string name="pattern_entry">Pattern entry</string>
 
