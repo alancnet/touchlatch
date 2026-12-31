@@ -24,6 +24,7 @@
     <color name="key">#B3261436</color>
     <color name="key_pressed">#E6E0409F</color>
     <color name="key_edge">#40FFFFFF</color>
+    <color name="pattern_card">#8C1C0E29</color>
 
     <!-- Settings and setup. -->
     <color name="screen_background">#170D22</color>

@@ -5,13 +5,14 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.drawable.GradientDrawable
 import android.view.MotionEvent
 import android.view.View
 import net.alanc.touchlatch.R
 import net.alanc.touchlatch.overlay.dp
 import kotlin.math.hypot
 
-/** A grid of dots to draw a pattern through: white with a black shadow, to be seen on any background. */
+/** A grid of dots to draw a pattern through: white with a black shadow, on a see-through dark card. */
 @SuppressLint("ViewConstructor")
 class PatternView(context: Context, private val onCode: (String) -> Unit) : View(context), EntryView {
     override val view get() = this
@@ -34,6 +35,10 @@ class PatternView(context: Context, private val onCode: (String) -> Unit) : View
 
     init {
         contentDescription = context.getString(R.string.pattern_entry)
+        background = GradientDrawable().apply {
+            setColor(context.getColor(R.color.pattern_card))
+            cornerRadius = context.dp(CARD_RADIUS_DP)
+        }
     }
 
     override fun reject() {
@@ -105,6 +110,7 @@ class PatternView(context: Context, private val onCode: (String) -> Unit) : View
 
     private companion object {
         const val SIZE_DP = 300f
+        const val CARD_RADIUS_DP = 28f
         const val DOT_RADIUS_DP = 8f
         const val VISITED_SCALE = 1.5f
         const val LINE_DP = 5f
