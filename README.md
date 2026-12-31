@@ -11,7 +11,7 @@ Tap it for its menu:
 
 - **Lock** blocks touch. The padlock turns gold and closes. You can still drag it.
 - **Settings** sets the unlock code, a PIN or a pattern, how long you get to enter it, and how see-through the padlock is.
-  You need a code before you can lock.
+  You need a code before you can lock. Don't reuse the phone's own PIN.
 - **Close** removes the padlock. Open TouchLatch again to bring it back.
 
 While locked, tap the padlock to enter the code. If the right code isn't entered in time, 10 seconds unless you choose
@@ -57,7 +57,14 @@ It doesn't read what is on your screen, and it has no internet access. The code 
   A see-through layer still blocks apps, but system gestures may work. The code entry isn't made for screen readers: a
   pattern can't be drawn with one, and the time to enter a PIN may be too short.
 
+**Not tested:** Emergency SOS and government alerts. Don't count on being able to use or dismiss them by touch while
+locked.
+
 An incoming call or an alarm can't be answered or stopped by touch while locked. Unlock first, or use the buttons.
+
+If you are stuck, restart the phone: that clears the lock. If the power menu doesn't respond, force a restart with the
+buttons. On a Pixel, hold Power for about 30 seconds. On a Samsung Galaxy, hold Volume down and the side button for about
+10 seconds. Other phones may use other buttons.
 
 It is a touch lock, not security for your phone. Restarting the phone clears the lock, on purpose. So does a crash of
 TouchLatch: touch comes back within seconds, and the padlock when you open TouchLatch again. Keep using your phone's own
