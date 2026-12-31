@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager.LayoutParams
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -132,6 +133,8 @@ class SettingsActivity : Activity() {
         choices.visibility = if (on) View.GONE else View.VISIBLE
         if (on == entering) return
         entering = on
+        // Keeps the code out of screenshots, recordings and casting.
+        window.setFlags(if (on) LayoutParams.FLAG_SECURE else 0, LayoutParams.FLAG_SECURE)
         if (on) onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, backToMethods)
         else onBackInvokedDispatcher.unregisterOnBackInvokedCallback(backToMethods)
     }

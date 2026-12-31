@@ -17,7 +17,7 @@ class EntryOverlay(private val context: Context, private val onCode: (String) ->
     }
     private var entry: EntryView? = null
 
-    val window = OverlayWindow(context, root, LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
+    val window = OverlayWindow(context, root, LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT, secret = true)
 
     /** False if it can't be shown. */
     fun show(method: UnlockMethod): Boolean {

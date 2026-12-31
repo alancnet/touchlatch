@@ -18,7 +18,15 @@ import net.alanc.touchlatch.overlay.Placement.Point
  *
  * Its type is only open to accessibility services. Windows stack in the order they were first shown.
  */
-class OverlayWindow(context: Context, val view: View, width: Int, height: Int, private val touchable: Boolean = true) {
+class OverlayWindow(
+    context: Context,
+    val view: View,
+    width: Int,
+    height: Int,
+    private val touchable: Boolean = true,
+    /** Kept out of screenshots, recordings and casting. */
+    secret: Boolean = false,
+) {
     private val windows = context.getSystemService(WindowManager::class.java)
     private val params = LayoutParams(
         width,
@@ -26,7 +34,7 @@ class OverlayWindow(context: Context, val view: View, width: Int, height: Int, p
         LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
         LayoutParams.FLAG_NOT_FOCUSABLE or LayoutParams.FLAG_LAYOUT_IN_SCREEN or LayoutParams.FLAG_LAYOUT_NO_LIMITS or
             LayoutParams.FLAG_HARDWARE_ACCELERATED or LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH or
-            (if (touchable) 0 else LayoutParams.FLAG_NOT_TOUCHABLE),
+            (if (touchable) 0 else LayoutParams.FLAG_NOT_TOUCHABLE) or (if (secret) LayoutParams.FLAG_SECURE else 0),
         PixelFormat.TRANSLUCENT,
     ).apply {
         gravity = Gravity.TOP or Gravity.LEFT
