@@ -1,31 +1,11 @@
 package net.alanc.touchlatch.lock
 
-import android.content.SharedPreferences
 import net.alanc.touchlatch.Config
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.lang.reflect.Proxy
 
 class EntryTimeoutTest {
-    private val saved = mutableMapOf<String, Any>()
-
-    /** Preferences that keep their values in [saved]. */
-    private val prefs = fake<SharedPreferences> { name, args ->
-        when (name) {
-            "getInt" -> saved[args[0]] ?: args[1]
-            "edit" -> editor
-            else -> error(name)
-        }
-    }
-    private val editor: SharedPreferences.Editor = fake { name, args ->
-        if (name == "putInt") saved[args[0] as String] = args[1]
-        if (name == "apply") null else editor
-    }
-
-    private inline fun <reified T> fake(crossinline call: (String, List<Any>) -> Any?): T =
-        Proxy.newProxyInstance(T::class.java.classLoader, arrayOf(T::class.java)) { _, method, args ->
-            call(method.name, args.orEmpty().toList())
-        } as T
+    private val prefs = fakePreferences(mutableMapOf())
 
     @Test
     fun `is ten seconds until one is chosen`() {
