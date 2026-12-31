@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TouchLatch: a touch lock for Android</title>
+  <meta name="description" content="A floating padlock for Android. Lock it, and the screen stays on show but ignores every touch until you enter your PIN or pattern.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ff7a66" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#170d22" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://alancnet.github.io/touchlatch/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="TouchLatch: look, don’t touch.">
+  <meta property="og:description" content="A floating padlock for Android. The screen stays on show and ignores every touch until you enter your code.">
+  <meta property="og:url" content="https://alancnet.github.io/touchlatch/">
+  <meta property="og:image" content="https://alancnet.github.io/touchlatch/img/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The words “Look, don’t touch.” beside a phone showing a fish tank with a gold padlock floating over it.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="img/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/icon-180.png">
+  <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/demo.css">
+  <script type="module" src="js/site.js"></script>
+</head>
+<body>
+  <!-- The app's own icons. -->
+  <svg width="0" height="0" class="sprite" aria-hidden="true">
+    <symbol id="i-lock" viewBox="0 0 24 24"><path d="M18,8h-1V6c0,-2.76 -2.24,-5 -5,-5S7,3.24 7,6v2H6c-1.1,0 -2,0.9 -2,2v10c0,1.1 0.9,2 2,2h12c1.1,0 2,-0.9 2,-2V10c0,-1.1 -0.9,-2 -2,-2zM12,17c-1.1,0 -2,-0.9 -2,-2s0.9,-2 2,-2 2,0.9 2,2 -0.9,2 -2,2zM9,8V6c0,-1.66 1.34,-3 3,-3s3,1.34 3,3v2H9z"/></symbol>
+    <symbol id="i-lock-open" viewBox="0 0 24 24"><path d="M12,17c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM18,8h-1V6c0,-2.76 -2.24,-5 -5,-5S7,3.24 7,6h1.9c0,-1.71 1.39,-3.1 3.1,-3.1s3.1,1.39 3.1,3.1v2H6c-1.1,0 -2,0.9 -2,2v10c0,1.1 0.9,2 2,2h12c1.1,0 2,-0.9 2,-2V10c0,-1.1 -0.9,-2 -2,-2zM18,20H6V10h12v10z"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M19.14,12.94c0.04,-0.3 0.06,-0.61 0.06,-0.94s-0.02,-0.64 -0.07,-0.94l2.03,-1.58c0.18,-0.14 0.23,-0.41 0.12,-0.61l-1.92,-3.32c-0.12,-0.22 -0.37,-0.29 -0.59,-0.22l-2.39,0.96c-0.5,-0.38 -1.03,-0.7 -1.62,-0.94L14.4,2.81c-0.04,-0.24 -0.24,-0.41 -0.48,-0.41h-3.84c-0.24,0 -0.43,0.17 -0.47,0.41L9.25,5.35C8.66,5.59 8.12,5.92 7.63,6.29L5.24,5.33c-0.22,-0.08 -0.47,0 -0.59,0.22L2.74,8.87C2.62,9.08 2.66,9.34 2.86,9.48l2.03,1.58C4.84,11.36 4.8,11.69 4.8,12s0.02,0.64 0.07,0.94l-2.03,1.58c-0.18,0.14 -0.23,0.41 -0.12,0.61l1.92,3.32c0.12,0.22 0.37,0.29 0.59,0.22l2.39,-0.96c0.5,0.38 1.03,0.7 1.62,0.94l0.36,2.54c0.05,0.24 0.24,0.41 0.48,0.41h3.84c0.24,0 0.44,-0.17 0.47,-0.41l0.36,-2.54c0.59,-0.24 1.13,-0.56 1.62,-0.94l2.39,0.96c0.22,0.08 0.47,0 0.59,-0.22l1.92,-3.32c0.12,-0.22 0.07,-0.47 -0.12,-0.61L19.14,12.94zM12,15.6c-1.98,0 -3.6,-1.62 -3.6,-3.6s1.62,-3.6 3.6,-3.6s3.6,1.62 3.6,3.6S13.98,15.6 12,15.6z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5 12,10.59 6.41,5 5,6.41 10.59,12 5,17.59 6.41,19 12,13.41 17.59,19 19,17.59 13.41,12z"/></symbol>
+    <symbol id="i-backspace" viewBox="0 0 24 24"><path d="M22,3H7c-0.69,0 -1.23,0.35 -1.59,0.88L0,12l5.41,8.11c0.36,0.53 0.9,0.89 1.59,0.89h15c1.1,0 2,-0.9 2,-2V5c0,-1.1 -0.9,-2 -2,-2zM19,15.59L17.59,17 14,13.41 10.41,17 9,15.59 12.59,12 9,8.41 10.41,7 14,10.59 17.59,7 19,8.41 15.41,12 19,15.59z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M9,16.17L4.83,12l-1.42,1.41L9,19 21,7l-1.41,-1.41z"/></symbol>
+  </svg>
+
+  <a class="skip" href="#main">Skip to the content</a>
+
+  <div class="wall" id="wall">
+    <header class="top">
+      <a class="brand" href="#main"><img src="img/icon.svg" width="36" height="36" alt="">TouchLatch</a>
+      <nav aria-label="Page">
+        <a href="#install">Install</a>
+        <a href="#use">Use</a>
+        <a href="#access">Privacy</a>
+        <a href="#limits">Limits</a>
+      </nav>
+    </header>
+
+    <main id="main" class="hero">
+      <div class="pitch">
+        <h1 aria-label="Look, don’t touch."><span aria-hidden="true">Look,</span> <span aria-hidden="true" class="shy">don’t</span> <span aria-hidden="true" class="shy">touch.</span></h1>
+        <p class="lead">TouchLatch floats a small padlock over whatever is on your Android phone. Lock it, and the screen plays on while taps and swipes do nothing, until you enter your PIN or pattern.</p>
+        <p class="get">
+          <a class="button" href="https://github.com/alancnet/touchlatch/releases/latest/download/TouchLatch.apk">Download TouchLatch</a>
+          <span>APK for Android 14 or later.<br><a href="#install">How to install it</a></span>
+        </p>
+        <p class="links"><a href="https://github.com/alancnet/touchlatch">Source on GitHub</a> <a href="https://github.com/alancnet/touchlatch/releases">All releases</a></p>
+      </div>
+
+      <section class="exhibit" id="demo" data-lock="unlocked" aria-label="Try TouchLatch on a demo phone">
+        <div class="phone">
+          <div class="screen" data-demo="screen">
+            <div class="under" data-demo="under">
+              <div class="app" data-demo="tank-screen">
+                <canvas data-demo="tank" aria-hidden="true"></canvas>
+                <button type="button" class="glass" data-demo="glass" aria-label="Tap the glass of the fish tank"></button>
+              </div>
+              <div class="app home" data-demo="home-screen" hidden>
+                <button type="button" data-demo="open-tank"><img src="img/tank-icon.svg" width="60" height="60" alt="">Fish tank</button>
+                <button type="button" data-demo="open-app"><img src="img/icon.svg" width="60" height="60" alt="">TouchLatch</button>
+              </div>
+              <div class="app settings" data-demo="settings-screen" hidden>
+                <h2>Settings</h2>
+                <p data-demo="settings-message" aria-live="polite"></p>
+                <div data-demo="settings-choices">
+                  <button type="button" class="wide" data-method="pin"></button>
+                  <button type="button" class="wide" data-method="pattern"></button>
+                  <fieldset><legend>Time to enter the code</legend><div class="choices" data-demo="timeouts"></div></fieldset>
+                  <fieldset><legend>Padlock transparency</legend><div class="choices" data-demo="transparencies"></div></fieldset>
+                </div>
+                <div class="settings-entry" data-demo="settings-entry" hidden></div>
+              </div>
+              <div class="status-bar" aria-hidden="true"><span>10:00</span><i></i></div>
+              <div class="nav-bar">
+                <button type="button" data-demo="back" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5v14L6 12z"/></svg></button>
+                <button type="button" data-demo="home" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg></button>
+              </div>
+            </div>
+            <button type="button" class="padlock" data-demo="padlock" aria-haspopup="menu" aria-expanded="false" aria-label="TouchLatch, touch is unlocked">
+              <span class="padlock-ball"><span class="padlock-body"></span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock-open"/></svg></span>
+            </button>
+            <div class="menu" data-demo="menu" role="menu" aria-label="TouchLatch" hidden>
+              <button type="button" role="menuitem" data-demo="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg>Lock</button>
+              <button type="button" role="menuitem" data-demo="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-settings"/></svg>Settings</button>
+              <button type="button" role="menuitem" class="danger" data-demo="close"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg>Close</button>
+            </div>
+            <div class="entry" data-demo="entry" hidden></div>
+          </div>
+        </div>
+
+        <div class="plinth">
+          <div class="label">
+            <p class="label-title"><span class="when-unlocked">Go ahead, tap the glass.</span><span class="when-locked">Now tap all you like.</span> <b data-demo="left"></b></p>
+            <p data-demo="status" role="status">Then tap the padlock and choose Lock.</p>
+            <dl>
+              <div><dt>Code</dt><dd data-demo="code">an L, from the top left</dd></div>
+              <div><dt>Touches held back</dt><dd data-demo="held">0</dd></div>
+            </dl>
+            <button type="button" class="quiet" data-demo="motion">Pause the fish</button>
+          </div>
+          <svg class="rope" viewBox="0 0 480 150" aria-hidden="true">
+            <g class="posts">
+              <ellipse cx="40" cy="140" rx="30" ry="7"/><rect x="36" y="28" width="8" height="112"/><circle cx="40" cy="22" r="11"/>
+              <ellipse cx="440" cy="140" rx="30" ry="7"/><rect x="436" y="28" width="8" height="112"/><circle cx="440" cy="22" r="11"/>
+            </g>
+            <path class="cord" d="M40 40Q62 96 54 122"/>
+            <path class="twist" d="M40 40Q62 96 54 122"/>
+            <circle class="hook" cx="54" cy="122" r="7"/>
+          </svg>
+        </div>
+        <noscript><p class="label">The demo phone needs JavaScript. The rest of this page doesn’t.</p></noscript>
+      </section>
+    </main>
+  </div>
+
+  <section class="signs" aria-label="What it’s good for">
+    <article>
+      <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="34" y="14" width="52" height="92" rx="10"/><circle cx="60" cy="46" r="13" class="cut"/><path class="cut" d="M38 92c2-18 12-26 22-26s20 8 22 26z"/></svg>
+      <h2>Small hands</h2>
+      <p>Put on the cartoon, lock it, hand it over. No skipped episodes, no surprise video calls.</p>
+    </article>
+    <article>
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 62h60v28a16 16 0 0 1-16 16H46a16 16 0 0 1-16-16z"/><rect x="18" y="52" width="84" height="10" rx="5"/><path class="stroke" d="M46 42c-6-8 6-12 0-22M62 42c-6-8 6-12 0-22M78 42c-6-8 6-12 0-22"/></svg>
+      <h2>Messy hands</h2>
+      <p>Prop the recipe on the counter. A floury knuckle won’t scroll it away in the middle of step four.</p>
+    </article>
+    <article>
+      <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="42" y="8" width="38" height="62" rx="7"/><path d="M20 44h80v36c0 18-24 30-40 32-16-2-40-14-40-32z"/><path class="stroke-cut" d="M29 54h62v25c0 13-18 22-31 24-13-2-31-11-31-24z"/></svg>
+      <h2>No hands</h2>
+      <p>Carry a map or a ticket in your pocket with the screen on, and nothing gets pressed on the way.</p>
+    </article>
+  </section>
+
+  <section class="steps" id="install">
+    <header>
+      <h2>Install it</h2>
+      <p>TouchLatch comes from GitHub, not a store, so Android asks a few extra questions. These are the real screens, from Android 17 on a Pixel 9 size display. Older versions word some of them differently.</p>
+    </header>
+
+    <ol>
+      <li>
+        <div class="step">
+          <h3>Download it on your phone</h3>
+          <p>Tap <a href="https://github.com/alancnet/touchlatch/releases/latest/download/TouchLatch.apk">Download TouchLatch</a> in your phone’s browser. Chrome warns about every app file that comes from outside a store. Choose <b>Download anyway</b>, then <b>Open</b>.</p>
+          <p class="aside">These two were taken with a test server, so they say “localhost”. Yours will name GitHub.</p>
+        </div>
+        <div class="strip" tabindex="0" role="group" aria-label="Screenshots: downloading">
+            <figure>
+              <div class="shot"><img src="img/install-download.webp" width="540" height="1212" loading="lazy" decoding="async" alt="Chrome asks: File might be harmful. Do you want to download TouchLatch.apk anyway? The choices are Cancel and Download anyway."><i class="ring" style="left:60.6%;top:58.2%;width:34.7%;height:5.2%"></i></div>
+              <figcaption>Choose <b>Download anyway</b>.</figcaption>
+            </figure>
+            <figure>
+              <div class="shot"><img src="img/install-downloaded.webp" width="540" height="1212" loading="lazy" decoding="async" alt="A Chrome notice at the top says File downloaded, with an Open button."><i class="ring" style="left:74.7%;top:12.0%;width:21.4%;height:6.0%"></i></div>
+              <figcaption>When it’s done, tap <b>Open</b>. It’s also under Downloads.</figcaption>
+            </figure>
+        </div>
+      </li>
+
+      <li>
+        <div class="step">
+          <h3>Let your browser install it</h3>
+          <p>The first time, Android asks whether this browser may install apps. <b>Only this time</b> is enough. Then choose <b>Install</b>.</p>
+          <p>On older versions, tap <b>Settings</b> in the message, turn on <b>Allow from this source</b>, and go back.</p>
+        </div>
+        <div class="strip" tabindex="0" role="group" aria-label="Screenshots: installing">
+            <figure>
+              <div class="shot"><img src="img/install-allow.webp" width="540" height="1212" loading="lazy" decoding="async" alt="Android asks: Allow Chrome to install apps? The choices are Only this time, Always allow and Don’t allow."><i class="ring" style="left:11.6%;top:55.1%;width:76.9%;height:6.0%"></i></div>
+              <figcaption>Choose <b>Only this time</b>.</figcaption>
+            </figure>
+            <figure>
+              <div class="shot"><img src="img/install-confirm.webp" width="540" height="1212" loading="lazy" decoding="async" alt="Android asks: Install this app? It shows the TouchLatch icon, with Cancel and Install buttons."><i class="ring" style="left:64.2%;top:56.4%;width:23.2%;height:6.0%"></i></div>
+              <figcaption>Tap <b>Install</b>.</figcaption>
+            </figure>
+            <figure>
+              <div class="shot"><img src="img/install-done.webp" width="540" height="1212" loading="lazy" decoding="async" alt="Android says App installed, with Done and Open buttons."><i class="ring" style="left:64.2%;top:56.4%;width:23.2%;height:6.0%"></i></div>
+              <figcaption>Tap <b>Open</b>.</figcaption>
+            </figure>
+        </div>
+      </li>
+
+      <li>
+        <div class="step">
+          <h3>Open accessibility settings</h3>
+          <p>TouchLatch needs one thing turned on: its accessibility service. The app takes you there with <b>Open accessibility settings</b>. <a href="#access">Why it needs this</a>.</p>
+          <p>Find <b>TouchLatch</b> under Downloaded apps. If you can tap it and it opens, skip the detour. If it’s gray, take it.</p>
+        </div>
+        <div class="strip" tabindex="0" role="group" aria-label="Screenshots: opening accessibility settings">
+            <figure>
+              <div class="shot"><img src="img/setup-welcome.webp" width="540" height="1212" loading="lazy" decoding="async" alt="TouchLatch’s first screen, One permission to turn on, explains the accessibility service and has buttons to open accessibility settings and app info."><i class="ring" style="left:4.6%;top:33.4%;width:90.7%;height:7.1%"></i></div>
+              <figcaption>Tap <b>Open accessibility settings</b>.</figcaption>
+            </figure>
+            <figure>
+              <div class="shot"><img src="img/restricted-list.webp" width="540" height="1212" loading="lazy" decoding="async" alt="Android’s Accessibility screen. Under Downloaded apps, TouchLatch is grayed out and says Controlled by Restricted Setting."><i class="ring" style="left:3.9%;top:17.9%;width:92.2%;height:7.6%"></i></div>
+              <figcaption>Gray, with “Controlled by Restricted Setting”? Take the detour.</figcaption>
+            </figure>
+        </div>
+      </li>
+    </ol>
+
+    <aside class="detour" aria-labelledby="detour-title">
+      <div class="step">
+        <p class="arrow" aria-hidden="true"><svg viewBox="0 0 120 40"><path d="M4 20h92M80 5l18 15-18 15"/></svg></p>
+        <h3 id="detour-title">Detour: restricted setting</h3>
+        <p>Android holds back accessibility services for apps that didn’t come from a store. You can allow it for this one app:</p>
+        <ol>
+          <li>Tap the gray <b>TouchLatch</b> row once and close the message. The choice in the next steps may not exist until you’ve tried.</li>
+          <li>Go back to TouchLatch and tap <b>Open app info</b>. Or touch and hold its icon and choose App info.</li>
+          <li>Tap the <b>three dots</b> in the top corner, then <b>Allow restricted settings</b>. Android may ask for your screen lock.</li>
+          <li>Press <b>Back</b> to return to the accessibility settings.</li>
+        </ol>
+        <p>No three dots? Tap the gray row again first, and check that you’re on TouchLatch’s own App info.</p>
+      </div>
+      <div class="strip" tabindex="0" role="group" aria-label="Screenshots: allowing the restricted setting">
+            <figure>
+              <div class="shot"><img src="img/restricted-denied.webp" width="540" height="1212" loading="lazy" decoding="async" alt="Android’s message: App was denied access. Access to this permission can put your personal and financial info at risk. There is a Close button."><i class="ring" style="left:70.3%;top:62.5%;width:18.2%;height:6.0%"></i></div>
+              <figcaption>This is the message. <b>Close</b> it.</figcaption>
+            </figure>
+            <figure>
+              <div class="shot"><img src="img/restricted-app-info.webp" width="540" height="1212" loading="lazy" decoding="async" alt="TouchLatch’s App info screen, with a three dot menu in the top corner. Permissions says No permissions requested."><i class="ring" style="left:88.4%;top:6.6%;width:9.7%;height:4.6%;border-radius:50%"></i></div>
+              <figcaption>On App info, tap the <b>three dots</b>.</figcaption>
+            </figure>
+            <figure>
+              <div class="shot"><img src="img/restricted-allow.webp" width="540" height="1212" loading="lazy" decoding="async" alt="The three dot menu is open and shows one choice, Allow restricted settings."><i class="ring" style="left:55.9%;top:11.6%;width:43.7%;height:6.9%"></i></div>
+              <figcaption>Tap <b>Allow restricted settings</b>.</figcaption>
+            </figure>
+      </div>
+    </aside>
+
+    <ol start="4">
+      <li>
+        <div class="step">
+          <h3>Turn on the service</h3>
+          <p>Tap <b>TouchLatch</b>, switch on <b>Use TouchLatch</b>, and choose <b>Allow</b>. The padlock appears at the edge of the screen.</p>
+          <p>Android shows the same broad warning for every accessibility service. <a href="#access">What TouchLatch does with it</a> is much less.</p>
+        </div>
+        <div class="strip" tabindex="0" role="group" aria-label="Screenshots: turning on the service">
+            <figure>
+              <div class="shot"><img src="img/service-list.webp" width="540" height="1212" loading="lazy" decoding="async" alt="Android’s Accessibility screen. TouchLatch is no longer gray. It says Off, Shows the padlock and holds back touches while locked."><i class="ring" style="left:3.9%;top:17.7%;width:92.2%;height:9.7%"></i></div>
+              <figcaption>Tap <b>TouchLatch</b>.</figcaption>
+            </figure>
+            <figure>
+              <div class="shot"><img src="img/service-off.webp" width="540" height="1212" loading="lazy" decoding="async" alt="TouchLatch’s accessibility page with the Use TouchLatch switch off."><i class="ring" style="left:3.9%;top:13.7%;width:92.2%;height:7.8%"></i></div>
+              <figcaption>Switch on <b>Use TouchLatch</b>.</figcaption>
+            </figure>
+            <figure>
+              <div class="shot"><img src="img/service-allow.webp" width="540" height="1212" loading="lazy" decoding="async" alt="Android asks: Allow TouchLatch to have full control of your device? The choices are Allow, Deny and Uninstall."><i class="ring" style="left:6.5%;top:64.4%;width:87.0%;height:6.1%"></i></div>
+              <figcaption>Choose <b>Allow</b>.</figcaption>
+            </figure>
+            <figure>
+              <div class="shot"><img src="img/service-on.webp" width="540" height="1212" loading="lazy" decoding="async" alt="The Use TouchLatch switch is on and a round violet and coral padlock floats at the right edge of the screen."><i class="ring" style="left:81.9%;top:29.1%;width:17.9%;height:8.3%;border-radius:50%"></i></div>
+              <figcaption>There’s your padlock.</figcaption>
+            </figure>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="steps use" id="use">
+    <header>
+      <h2>Use it</h2>
+      <p>The padlock is the whole app. Violet and open means touch works. Gold and closed means it doesn’t.</p>
+    </header>
+    <div class="ways">
+      <article>
+        <div class="step">
+          <h3>Set a code</h3>
+          <p>Tap the padlock, then <b>Settings</b>. Choose a PIN of at least 4 digits or a pattern of at least 4 dots, and enter it twice. Until there’s a code, <b>Lock</b> brings you here instead.</p>
+        </div>
+        <div class="strip" tabindex="0" role="group" aria-label="Screenshots: setting a code">
+            <figure>
+              <div class="shot"><img src="img/settings-pattern.webp" width="540" height="1212" loading="lazy" decoding="async" alt="TouchLatch’s settings say Enter a new pattern. An L is drawn through a grid of nine dots."></div>
+              <figcaption>Draw it, then draw it again.</figcaption>
+            </figure>
+            <figure>
+              <div class="shot"><img src="img/settings.webp" width="540" height="1212" loading="lazy" decoding="async" alt="TouchLatch’s settings say Unlocks with: pattern, above rows for the time to enter the code and the padlock transparency."></div>
+              <figcaption>Saved. You can change it any time touch is unlocked.</figcaption>
+            </figure>
+        </div>
+      </article>
+      <article>
+        <div class="step">
+          <h3>Lock</h3>
+          <p>Tap the padlock and choose <b>Lock</b>. It turns gold. Whatever was playing goes on playing. The Home and Back gestures and the notification shade are held back too.</p>
+          <p>In the way? Drag it, even while it’s locked. It settles on the nearer side.</p>
+        </div>
+        <div class="strip" tabindex="0" role="group" aria-label="Screenshots: locking">
+            <figure>
+              <div class="shot"><img src="img/use-menu.webp" width="540" height="1212" loading="lazy" decoding="async" alt="A fish tank fills the screen. Beside the violet and coral padlock is a dark menu: Lock, Settings, Close."><i class="ring" style="left:31.9%;top:32.0%;width:46.8%;height:5.0%"></i></div>
+              <figcaption>The menu.</figcaption>
+            </figure>
+            <figure>
+              <div class="shot"><img src="img/use-moved.webp" width="540" height="1212" loading="lazy" decoding="async" alt="The same fish tank with the padlock closed, gold, and moved to the lower left side."><i class="ring" style="left:0.0%;top:62.1%;width:18.1%;height:8.0%;border-radius:50%"></i></div>
+              <figcaption>Locked, and moved out of the way.</figcaption>
+            </figure>
+        </div>
+      </article>
+      <article>
+        <div class="step">
+          <h3>Unlock</h3>
+          <p>Tap the gold padlock and enter your code. The entry is see-through, so you don’t lose your place. If the right code isn’t in after 10 seconds, it goes away and touch stays locked. Tap the padlock to try again.</p>
+        </div>
+        <div class="strip" tabindex="0" role="group" aria-label="Screenshots: unlocking">
+            <figure>
+              <div class="shot"><img src="img/use-pattern.webp" width="540" height="1212" loading="lazy" decoding="async" alt="An L drawn on a see-through card with nine white dots, over the dimmed fish tank."></div>
+              <figcaption>With a pattern.</figcaption>
+            </figure>
+            <figure>
+              <div class="shot"><img src="img/use-pin.webp" width="540" height="1212" loading="lazy" decoding="async" alt="A see-through number pad with round keys over the dimmed fish tank. Three digits have been entered."></div>
+              <figcaption>With a PIN. Tap the check mark when done.</figcaption>
+            </figure>
+        </div>
+      </article>
+      <article>
+        <div class="step">
+          <h3>Make it yours</h3>
+          <p><b>Time to enter the code</b> can be 5, 10, 15 or 30 seconds. <b>Padlock transparency</b> goes from solid to 75%, for when the padlock should stay out of the picture.</p>
+          <p><b>Close</b> in the menu removes the padlock. Open TouchLatch again to bring it back.</p>
+        </div>
+        <div class="strip" tabindex="0" role="group" aria-label="Screenshot: settings">
+            <figure>
+              <div class="shot"><img src="img/settings-see-through.webp" width="540" height="1212" loading="lazy" decoding="async" alt="TouchLatch’s settings with Padlock transparency set to 50%. The padlock at the left edge is half see-through."><i class="ring" style="left:50.1%;top:50.2%;width:21.9%;height:6.8%"></i></div>
+              <figcaption>At 50%, the padlock fades back.</figcaption>
+            </figure>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="access" id="access">
+    <h2>What it can see, and what it does</h2>
+    <p class="lead">Android’s warning says an accessibility service can have full control of your device. That’s a fair thing to be wary of, so here is exactly where TouchLatch stands. Each answer links to the code behind it.</p>
+    <div class="answers">
+      <div>
+        <h3>Why it needs the service</h3>
+        <p>An ordinary floating window can cover an app, but not the Home and Back gestures or the notification shade. An accessibility service may ask Android for every touch, and that is how TouchLatch <a href="https://github.com/alancnet/touchlatch/blob/main/app/src/main/java/net/alanc/touchlatch/service/TouchLatchService.kt">holds them all back</a>.</p>
+      </div>
+      <div>
+        <h3>Your touches</h3>
+        <p>While locked, it receives every touch in place of your apps. It <a href="https://github.com/alancnet/touchlatch/blob/main/app/src/main/java/net/alanc/touchlatch/overlay/TouchRouter.kt">hands those meant for the padlock or the code entry</a> to them and drops the rest. While unlocked, it asks for none beyond those on its own padlock and menu.</p>
+      </div>
+      <div>
+        <h3>Your screen</h3>
+        <p>It doesn’t read it. The app <a href="https://github.com/alancnet/touchlatch/blob/main/app/src/main/res/xml/accessibility_service.xml">tells Android it won’t retrieve window content</a>, so Android doesn’t give it any. While locked, Android tells it when a window opens. It looks only at the <a href="https://github.com/alancnet/touchlatch/blob/main/app/src/main/java/net/alanc/touchlatch/lock/EmergencyWatch.kt">app’s and window’s names</a>, to step aside for the power menu and emergency calls.</p>
+      </div>
+      <div>
+        <h3>The internet</h3>
+        <p>It has no access. The <a href="https://github.com/alancnet/touchlatch/blob/main/app/src/main/AndroidManifest.xml">manifest</a> asks for no permissions at all, internet included. There are no ads and no analytics. Android’s own App info says “No permissions requested”.</p>
+      </div>
+      <div>
+        <h3>Your code</h3>
+        <p>It’s never stored as you typed it. The phone keeps a <a href="https://github.com/alancnet/touchlatch/blob/main/app/src/main/java/net/alanc/touchlatch/lock/CodeHash.kt">salted hash</a>, enough to check a code but not to show it, and that <a href="https://github.com/alancnet/touchlatch/blob/main/app/src/main/res/xml/data_extraction_rules.xml">stays out of backups</a>.</p>
+      </div>
+      <div>
+        <h3>This page</h3>
+        <p>No trackers and no cookies, and nothing on it loads from another site. The code you set on the demo phone is forgotten when you leave.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="limits" id="limits">
+    <div class="limits-list">
+      <h2>What it can’t block</h2>
+      <p class="lead">TouchLatch is a touch lock, not security for your phone. Keep using your phone’s own screen lock.</p>
+      <dl>
+        <div><dt>Buttons</dt><dd>Power and volume keep working, and so do their shortcuts, such as a double press for the camera.</dd></div>
+        <div><dt>The power menu and emergency calls</dt><dd>Touch works there on purpose. Someone can leave the app you locked this way, but touch is held back again wherever they end up.</dd></div>
+        <div><dt>The phone’s lock screen</dt><dd>TouchLatch steps aside so you can always unlock the phone. Touch is held back again afterward.</dd></div>
+        <div><dt>Voice, keyboards and other devices</dt><dd>An assistant, a connected keyboard or a computer controlling the phone can still do things.</dd></div>
+        <div><dt>Screen readers</dt><dd>While TalkBack or another one explores by touch, apps are still covered, but system gestures may work. The code entry isn’t made for screen readers.</dd></div>
+        <div><dt>The screen turning off</dt><dd>TouchLatch doesn’t keep the screen on. For a recipe, set a longer screen timeout in your phone’s display settings.</dd></div>
+      </dl>
+      <p class="calls"><b>Calls and alarms can’t be answered or stopped by touch while locked.</b> Unlock first, or use the buttons.</p>
+    </div>
+    <div class="stuck" id="stuck">
+      <h2>Stuck?</h2>
+      <p>Restarting the phone always clears the lock.</p>
+      <ol>
+        <li><b>Try the power menu.</b> On a Pixel, press Power and Volume up together; other phones may use other buttons. Touch works in that menu, so you can tap Restart.</li>
+        <li><b>Or force a restart.</b> On a Pixel, hold Power for about 30 seconds. On a Samsung Galaxy, hold Volume down and the side button until it restarts, about 10 seconds.</li>
+        <li><b>Forgot the code?</b> After the restart, open TouchLatch and choose Settings from its menu. You can set a new code without the old one.</li>
+      </ol>
+      <p>To turn TouchLatch off for good, uninstall it, or switch it off in accessibility settings.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p class="closing" aria-hidden="true">Thank you for not touching.</p>
+    <p class="get"><a class="button" href="https://github.com/alancnet/touchlatch/releases/latest/download/TouchLatch.apk">Download TouchLatch</a><span>APK for Android 14 or later.</span></p>
+    <p class="links"><a href="https://github.com/alancnet/touchlatch">Source available on GitHub</a> <a href="https://github.com/alancnet/touchlatch/releases">All releases</a> <a href="https://github.com/alancnet/touchlatch/issues">Report a problem</a></p>
+    <p class="fine">Not on Google Play, and not affiliated with Google or Samsung. Android, Google Play and Pixel are trademarks of Google LLC. Galaxy is a trademark of Samsung. Set in Archivo, under the <a href="fonts/OFL.txt">SIL Open Font License</a>.</p>
+  </footer>
+</body>
+</html>
