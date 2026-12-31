@@ -26,9 +26,10 @@ TouchLatch needs Android 14 or later.
 2. Open TouchLatch. It leads you to the one permission it needs.
 3. In accessibility settings, choose TouchLatch and turn it on. The padlock appears.
 
-Android may call this a restricted setting, because the app didn't come from a store. If so, open TouchLatch's app info,
-tap the menu in the top corner, choose **Allow restricted settings**, and turn it on again. That choice may only appear
-after you have tried once.
+Android may call this a restricted setting. It restricts it to stop malicious apps, so allow it only for an app you
+trust, and get the TouchLatch APK only from this repository. To allow it, open TouchLatch's app info, tap the menu in the
+top corner, choose **Allow restricted settings**, and turn the service on again. That choice may only appear after you
+have tried once.
 
 ## Permissions
 

@@ -35,7 +35,7 @@
     <string name="setup_why">TouchLatch is an accessibility service. That is the only kind of Android app that can hold back every touch, including the Home and Back gestures. It doesn\'t read your screen, and it has no internet access.</string>
     <string name="setup_how">Open accessibility settings, choose TouchLatch, and turn it on. The padlock then appears.</string>
     <string name="setup_open">Open accessibility settings</string>
-    <string name="setup_restricted">If Android says the setting is restricted: open the app info, tap the menu in its top corner, choose \"Allow restricted settings\", then try again. You may need to try to turn it on once before that choice appears.</string>
+    <string name="setup_restricted">If Android says the setting is restricted: it does this to stop malicious apps. Allow it only for an app you trust, and only if you got TouchLatch from github.com/alancnet/touchlatch. Open the app info, tap the menu in its top corner, choose \"Allow restricted settings\", then try again. You may need to try to turn it on once before that choice appears.</string>
     <string name="setup_app_info">Open app info</string>
 
     <string name="service_summary">Shows the padlock and holds back touches while locked</string>
