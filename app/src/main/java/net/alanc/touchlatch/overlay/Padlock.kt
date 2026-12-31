@@ -119,6 +119,10 @@ class Padlock(private val context: Context, private val onTap: () -> Unit, priva
         private var grabbedAt = Point(0, 0)
         private var abandoned = false
 
+        init {
+            isClickable = true // Tells screen readers that they can press it.
+        }
+
         /** Lets go of a touch under way: the screen it began on is gone. */
         fun abandon() {
             abandoned = true

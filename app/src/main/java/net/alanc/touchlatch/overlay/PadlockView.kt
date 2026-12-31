@@ -2,9 +2,9 @@ package net.alanc.touchlatch.overlay
 
 import android.animation.ValueAnimator
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.RadialGradient
 import android.graphics.Shader
@@ -14,6 +14,7 @@ import android.view.animation.LinearInterpolator
 import net.alanc.touchlatch.Config
 import net.alanc.touchlatch.R
 import kotlin.math.PI
+import kotlin.math.ceil
 import kotlin.math.sin
 
 /**
@@ -28,9 +29,8 @@ class PadlockView(context: Context) : View(context) {
 
     private val diameter = context.dp(Config.PADLOCK_DP)
     private val radius = diameter / 2
-    private val turn = Matrix()
     private val glow = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val body = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val highlight = Paint(Paint.ANTI_ALIAS_FLAG)
     private val shade = Paint(Paint.ANTI_ALIAS_FLAG)
     private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -38,6 +38,7 @@ class PadlockView(context: Context) : View(context) {
         strokeWidth = context.dp(RING_DP)
         color = context.getColor(R.color.padlock_ring)
     }
+    private var body = bodyOf(open)
     private var glyph = glyphOf(open)
 
     private val motion = ValueAnimator.ofFloat(0f, 1f).apply {
@@ -93,9 +94,10 @@ class PadlockView(context: Context) : View(context) {
         val scale = 1 + BREATH_SIZE * breath * breath
         canvas.save()
         canvas.scale(scale, scale)
-        turn.setRotate(REST_ANGLE + at * 360)
-        body.shader.setLocalMatrix(turn)
-        canvas.drawCircle(0f, 0f, radius, body)
+        canvas.save()
+        canvas.rotate(at * 360)
+        canvas.drawBitmap(body, -radius, -radius, bodyPaint)
+        canvas.restore()
         canvas.drawCircle(0f, 0f, radius, shade)
         canvas.drawCircle(0f, 0f, radius, highlight)
         canvas.drawCircle(0f, 0f, radius - ring.strokeWidth / 2, ring)
@@ -110,9 +112,17 @@ class PadlockView(context: Context) : View(context) {
             0f, 0f, radius * GLOW,
             intArrayOf(withAlpha(first, 0.48f), withAlpha(second, 0.18f), withAlpha(second, 0f)), null, Shader.TileMode.CLAMP,
         )
-        body.shader = SweepGradient(0f, 0f, look.colors + first, null)
+        body = bodyOf(look)
         glyph = glyphOf(look)
         invalidate()
+    }
+
+    /** The sphere's colors, painted once: some graphics chips draw a thin line across a live sweep gradient. */
+    private fun bodyOf(look: Look): Bitmap {
+        val size = ceil(diameter).toInt()
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        paint.shader = SweepGradient(radius, radius, look.colors + look.colors.first(), null)
+        return Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also { Canvas(it).drawCircle(radius, radius, radius, paint) }
     }
 
     private fun glyphOf(look: Look) = context.icon(look.glyph, context.getColor(R.color.on_overlay)).apply {
@@ -130,9 +140,6 @@ class PadlockView(context: Context) : View(context) {
         const val GLOW = 1.6f
         const val GLYPH = 0.42f
         const val RING_DP = 1.5f
-
-        /** Off the axes: along a row of pixels, the place where the colors meet can show as a thin line. */
-        const val REST_ANGLE = -50f
         const val BREATHS = 2
         const val BREATH_SIZE = 0.06f
     }

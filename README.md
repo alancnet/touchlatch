@@ -51,7 +51,8 @@ It can't read what is on your screen, and it has no internet access. The code is
 - **Voice, keyboards and other devices.** An assistant, a connected keyboard, or a computer controlling the phone can
   still do things.
 - **Screen readers.** While one such as TalkBack explores by touch, Android doesn't let TouchLatch receive every touch.
-  A see-through layer still blocks apps, but system gestures may work.
+  A see-through layer still blocks apps, but system gestures may work. The code entry isn't made for screen readers: a
+  pattern can't be drawn with one, and 5 seconds is short for a PIN.
 
 An incoming call or an alarm can't be answered or stopped by touch while locked. Unlock first, or use the buttons.
 
