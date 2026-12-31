@@ -24,7 +24,7 @@ interface Timer {
 class LockController(
     private val code: CodeChecker,
     private val timer: Timer,
-    private val entryTimeoutMs: Long,
+    private val entryTimeoutMs: () -> Long,
     private val onChange: (LockState) -> Unit,
 ) {
     var state = LockState.UNLOCKED
@@ -41,10 +41,10 @@ class LockController(
         return true
     }
 
-    /** Shows the code entry, for [entryTimeoutMs] from now however many attempts are made. */
+    /** Shows the code entry, for the time set now, however many attempts are made. */
     fun beginEntry() {
         if (state != LockState.LOCKED) return
-        timer.start(entryTimeoutMs, ::cancelEntry)
+        timer.start(entryTimeoutMs(), ::cancelEntry)
         state = LockState.ENTERING
     }
 

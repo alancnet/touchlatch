@@ -36,8 +36,9 @@ class LockControllerTest {
 
     private val code = FakeCode("1234")
     private val timer = FakeTimer()
+    private var timeoutMs = 5_000L
     private val seen = mutableListOf<LockState>()
-    private val lock = LockController(code, timer, 5_000, seen::add)
+    private val lock = LockController(code, timer, { timeoutMs }, seen::add)
 
     @Test
     fun `starts unlocked`() = assertEquals(LockState.UNLOCKED, lock.state)
@@ -74,7 +75,7 @@ class LockControllerTest {
     }
 
     @Test
-    fun `entry closes after five seconds, still locked`() {
+    fun `entry closes when its time is up, still locked`() {
         lock.lock()
         lock.beginEntry()
         timer.advance(4_999)
@@ -96,7 +97,7 @@ class LockControllerTest {
     }
 
     @Test
-    fun `each entry gets its own five seconds`() {
+    fun `each entry gets its own full time`() {
         lock.lock()
         lock.beginEntry()
         timer.advance(3_000)
@@ -105,6 +106,20 @@ class LockControllerTest {
         timer.advance(4_000)
         assertEquals(LockState.ENTERING, lock.state)
         timer.advance(1_000)
+        assertEquals(LockState.LOCKED, lock.state)
+    }
+
+    @Test
+    fun `a new timeout counts from the next entry`() {
+        lock.lock()
+        lock.beginEntry()
+        timeoutMs = 15_000
+        timer.advance(5_000)
+        assertEquals(LockState.LOCKED, lock.state)
+        lock.beginEntry()
+        timer.advance(14_999)
+        assertEquals(LockState.ENTERING, lock.state)
+        timer.advance(1)
         assertEquals(LockState.LOCKED, lock.state)
     }
 

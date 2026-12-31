@@ -13,10 +13,10 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager.LayoutParams
 import android.view.accessibility.AccessibilityEvent
-import net.alanc.touchlatch.Config
 import net.alanc.touchlatch.R
 import net.alanc.touchlatch.lock.CodeStore
 import net.alanc.touchlatch.lock.EmergencyWatch
+import net.alanc.touchlatch.lock.EntryTimeout
 import net.alanc.touchlatch.lock.HandlerTimer
 import net.alanc.touchlatch.lock.LockController
 import net.alanc.touchlatch.lock.LockState
@@ -77,7 +77,7 @@ class TouchLatchService : AccessibilityService() {
         reception = null
         configureService(capture = false, watchWindows = false)
         code = CodeStore(this)
-        lock = LockController(code, HandlerTimer(), Config.ENTRY_TIMEOUT_MS) { render() }
+        lock = LockController(code, HandlerTimer(), EntryTimeout(this)::millis) { render() }
         shield = OverlayWindow(this, View(this), LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
         padlock = Padlock(this, onTap = ::onPadlockTap, onDrag = { menu.hide() })
         menu = Menu(this)

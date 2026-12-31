@@ -2,8 +2,9 @@ package net.alanc.touchlatch
 
 /** Every adjustable value of the app's behavior, in one place. Colors are in `res/values/colors.xml`. */
 object Config {
-    /** Unlocking: the entry interface closes, still locked, this long after it appeared. */
-    const val ENTRY_TIMEOUT_MS = 5_000L
+    /** Unlocking: the entry interface closes, still locked, this many seconds after it appeared. The choices in Settings. */
+    val ENTRY_TIMEOUTS_S = listOf(5, 10, 15, 30)
+    const val DEFAULT_ENTRY_TIMEOUT_S = 10
 
     /** How dark the screen gets behind the entry interface (0 is not at all, 1 is black). */
     const val ENTRY_DIM = 0.3f

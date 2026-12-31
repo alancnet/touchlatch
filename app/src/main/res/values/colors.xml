@@ -31,4 +31,5 @@
     <color name="screen_text">#FFFFFF</color>
     <color name="screen_text_soft">#CBBAD9</color>
     <color name="button">#3A2355</color>
+    <color name="button_chosen">#A8327A</color>
 </resources>

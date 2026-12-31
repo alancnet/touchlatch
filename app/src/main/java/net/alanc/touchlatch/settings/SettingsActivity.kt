@@ -7,20 +7,25 @@ import android.view.View
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.TextView
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
+import net.alanc.touchlatch.Config
 import net.alanc.touchlatch.R
 import net.alanc.touchlatch.lock.CodeStore
+import net.alanc.touchlatch.lock.EntryTimeout
 import net.alanc.touchlatch.service.TouchLatchService
 import net.alanc.touchlatch.unlock.EntryView
 import net.alanc.touchlatch.unlock.UnlockMethod
 import net.alanc.touchlatch.unlock.UnlockMethods
 
-/** Chooses the unlock method and sets its code, entered twice. Not available while locked. */
+/** Sets the unlock code, entered twice, and how long there is to enter it. Not available while locked. */
 class SettingsActivity : Activity() {
     private lateinit var code: CodeStore
     private lateinit var status: TextView
+    private lateinit var choices: View
     private lateinit var methods: LinearLayout
     private lateinit var entryFrame: FrameLayout
 
@@ -33,6 +38,7 @@ class SettingsActivity : Activity() {
         code = CodeStore(this)
         setContentView(R.layout.settings)
         status = findViewById(R.id.status)
+        choices = findViewById(R.id.choices)
         methods = findViewById(R.id.methods)
         entryFrame = findViewById(R.id.entry)
         UnlockMethods.all.forEach { method ->
@@ -41,12 +47,25 @@ class SettingsActivity : Activity() {
             button.setOnClickListener { enterCode(method) }
             methods.addView(button)
         }
+        showTimeouts(EntryTimeout(this))
         showMethods()
     }
 
     override fun onResume() {
         super.onResume()
         if (TouchLatchService.isLocked) finish()
+    }
+
+    private fun showTimeouts(timeout: EntryTimeout) {
+        val group = findViewById<RadioGroup>(R.id.timeouts)
+        Config.ENTRY_TIMEOUTS_S.forEach { seconds ->
+            val button = layoutInflater.inflate(R.layout.timeout_button, group, false) as RadioButton
+            button.id = View.generateViewId()
+            button.text = getString(R.string.timeout_seconds, seconds)
+            group.addView(button)
+            button.isChecked = seconds == timeout.seconds
+            button.setOnClickListener { if (TouchLatchService.isLocked) finish() else timeout.seconds = seconds }
+        }
     }
 
     private fun showMethods() {
@@ -95,7 +114,7 @@ class SettingsActivity : Activity() {
 
     private fun setEntering(on: Boolean) {
         entryFrame.removeAllViews()
-        methods.visibility = if (on) View.GONE else View.VISIBLE
+        choices.visibility = if (on) View.GONE else View.VISIBLE
         if (on == entering) return
         entering = on
         if (on) onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, backToMethods)

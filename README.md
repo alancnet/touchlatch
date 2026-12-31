@@ -10,10 +10,12 @@ Opening TouchLatch shows the padlock over whatever is on the screen. Drag it any
 Tap it for its menu:
 
 - **Lock** blocks touch. The padlock turns gold and closes. You can still drag it.
-- **Settings** sets the unlock code, a PIN or a pattern. You need one before you can lock.
+- **Settings** sets the unlock code, a PIN or a pattern, and how long you get to enter it. You need a code before you can
+  lock.
 - **Close** removes the padlock. Open TouchLatch again to bring it back.
 
-While locked, tap the padlock to enter the code. If the right code isn't entered within 5 seconds, the entry goes away and touch stays locked.
+While locked, tap the padlock to enter the code. If the right code isn't entered in time, 10 seconds unless you choose
+otherwise, the entry goes away and touch stays locked.
 
 ## Installing
 
@@ -51,7 +53,7 @@ It can't read what is on your screen, and it has no internet access. The code is
   still do things.
 - **Screen readers.** While one such as TalkBack explores by touch, Android doesn't let TouchLatch receive every touch.
   A see-through layer still blocks apps, but system gestures may work. The code entry isn't made for screen readers: a
-  pattern can't be drawn with one, and 5 seconds is short for a PIN.
+  pattern can't be drawn with one, and the time to enter a PIN may be too short.
 
 An incoming call or an alarm can't be answered or stopped by touch while locked. Unlock first, or use the buttons.
 

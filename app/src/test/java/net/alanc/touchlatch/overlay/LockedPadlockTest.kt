@@ -18,7 +18,7 @@ class LockedPadlockTest {
         override fun start(delayMs: Long, task: () -> Unit) = Unit
         override fun cancel() = Unit
     }
-    private val lock = LockController(anyCode, noTimer, 5_000) {}
+    private val lock = LockController(anyCode, noTimer, { 5_000 }) {}
     private val gesture = DragGesture(slop = 10)
 
     private fun touch(toX: Float) {

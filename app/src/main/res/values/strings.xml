@@ -24,6 +24,8 @@
     <string name="enter_new">Enter a new %s</string>
     <string name="enter_again">Enter the same %s again</string>
     <string name="no_match">That didn\'t match. Enter a new %s</string>
+    <string name="timeout_title">Time to enter the code</string>
+    <string name="timeout_seconds">%d s</string>
     <string name="not_saved">The code could not be saved. Try again.</string>
 
     <string name="setup_title">One permission to turn on</string>
