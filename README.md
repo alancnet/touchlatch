@@ -68,8 +68,8 @@ buttons. On a Pixel, hold Power for about 30 seconds. On a Samsung Galaxy, hold 
 10 seconds. Other phones may use other buttons.
 
 It is a touch lock, not security for your phone. Restarting the phone clears the lock, on purpose. So does a crash of
-TouchLatch: touch comes back within seconds, and the padlock when you open TouchLatch again. Keep using your phone's own
-screen lock.
+TouchLatch, or it being stuck for about 5 seconds: touch comes back within seconds, and the padlock when you open
+TouchLatch again. Keep using your phone's own screen lock.
 
 ## Building
 

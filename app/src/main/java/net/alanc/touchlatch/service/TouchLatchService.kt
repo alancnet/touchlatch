@@ -7,6 +7,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.res.Configuration
+import android.os.Handler
+import android.os.Looper
 import android.os.Process
 import android.view.InputDevice
 import android.view.MotionEvent
@@ -19,6 +21,7 @@ import net.alanc.touchlatch.lock.EmergencyWatch
 import net.alanc.touchlatch.lock.HandlerTimer
 import net.alanc.touchlatch.lock.LockController
 import net.alanc.touchlatch.lock.LockState
+import net.alanc.touchlatch.lock.Watchdog
 import net.alanc.touchlatch.overlay.EntryOverlay
 import net.alanc.touchlatch.overlay.Menu
 import net.alanc.touchlatch.overlay.OverlayWindow
@@ -35,8 +38,8 @@ import net.alanc.touchlatch.settings.SettingsActivity
  * - A see-through window over the whole screen, the shield, takes any touch that gets past that: Android doesn't let a
  *   service capture touch while a screen reader explores by touch.
  *
- * Android undoes both when this process ends. A crash ends it at once ([onCreate]), and a restarted service begins by
- * letting go ([onServiceConnected]), so a crash clears the lock.
+ * Android undoes both when this process ends. A crash ends it at once ([onCreate]), and so does the [watchdog] when the
+ * main thread is stuck. A restarted service begins by letting go ([onServiceConnected]). So either one clears the lock.
  *
  * TouchLatch steps aside on the phone's own lock screen, and for the power menu and the system's emergency screens, so that
  * unlocking the phone, turning it off and getting help always work.
@@ -50,6 +53,11 @@ class TouchLatchService : AccessibilityService() {
     private lateinit var entry: EntryOverlay
     private lateinit var touches: TouchRouter
     private lateinit var emergency: EmergencyWatch
+
+    /** Runs while touch is blocked. Its messages are asynchronous: others can be held up while the screen isn't drawing. */
+    private val watchdog = Handler.createAsync(Looper.getMainLooper()).let { main ->
+        Watchdog(ask = { main.post(it) }, onStuck = ::endProcess)
+    }
 
     /** The padlock was opened, and not closed since. */
     private var open = false
@@ -79,8 +87,10 @@ class TouchLatchService : AccessibilityService() {
      */
     override fun onCreate() {
         super.onCreate()
-        Thread.setDefaultUncaughtExceptionHandler { _, _ -> Process.killProcess(Process.myPid()) }
+        Thread.setDefaultUncaughtExceptionHandler { _, _ -> endProcess() }
     }
+
+    private fun endProcess() = Process.killProcess(Process.myPid())
 
     override fun onServiceConnected() {
         // First of all: after a crash while locked, Android restarts the service still set to take every touch.
@@ -174,6 +184,7 @@ class TouchLatchService : AccessibilityService() {
         val showing = open && !phoneLocked && !emergency.isActive
         if (!showing) lock.cancelEntry()
         val blocking = showing && lock.state.isLocked
+        if (blocking) watchdog.start()
         if (!showing) menu.close()
         padlock.locked = lock.state.isLocked
 
@@ -190,6 +201,7 @@ class TouchLatchService : AccessibilityService() {
         val entryShown = if (entering && method != null) entry.show(method) else { entry.hide(); false }
 
         configureService(capture = blocking, watchWindows = lock.state.isLocked)
+        if (!blocking) watchdog.stop()
         if (blocking && !padlockShown || entering && !entryShown) lock.release()
     }
 
