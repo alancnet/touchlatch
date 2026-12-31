@@ -42,6 +42,8 @@
   --plinth-side: #1c0e29;
   --button: #1c0e29;
   --button-ink: #ffffff;
+  --bezel: #170d22;
+  --limits: #170d22;
 
   --gutter: clamp(1.25rem, 5vw, 5rem);
   --wide: 88rem;
@@ -65,6 +67,8 @@
     --plinth-side: #0e0716;
     --button: var(--coral);
     --button-ink: #1c0e29;
+    --bezel: #4a3166;
+    --limits: #261436;
   }
 }
 
@@ -77,6 +81,7 @@ body {
   background: var(--paper);
   color: var(--ink);
   font: 400 1.0625rem/1.6 Archivo, system-ui, sans-serif;
+  word-spacing: 0.06em;
   overflow-wrap: break-word;
 }
 h1, h2, h3, p, dl, dd, ol, figure, fieldset { margin: 0; padding: 0; }
@@ -166,7 +171,7 @@ h1 i { font-style: normal; display: inline-block; will-change: transform; }
 .strip { display: flex; gap: 1.25rem; overflow-x: auto; scroll-snap-type: x proximity; margin: 0 calc(var(--gutter) * -1); padding: 0.25rem var(--gutter) 1rem; scroll-padding-inline: var(--gutter); scrollbar-width: thin; scrollbar-color: var(--soft) transparent; }
 .strip:focus-visible { outline-offset: -3px; }
 figure { flex: 0 0 clamp(11.5rem, 56vw, 14.5rem); scroll-snap-align: start; }
-.shot { position: relative; border: 5px solid var(--aubergine); border-radius: 1.6rem; overflow: hidden; background: var(--aubergine); box-shadow: 0 0 0 1px var(--rule); }
+.shot { position: relative; border: 5px solid var(--bezel); border-radius: 1.6rem; overflow: hidden; background: var(--aubergine); box-shadow: 0 0 0 1px var(--rule); }
 .shot img { display: block; width: 100%; height: auto; }
 .ring { position: absolute; border: 3px solid var(--magenta); border-radius: 0.8rem; box-shadow: 0 0 0 2px #fff; }
 figcaption { margin-top: 0.75rem; font-size: 0.9375rem; line-height: 1.4; color: var(--soft); }
@@ -186,7 +191,7 @@ figcaption b { color: var(--ink); }
 .detour {
   display: grid; gap: 1.75rem; align-items: start;
   margin: 0 calc(var(--gutter) * -0.5) clamp(2rem, 4vw, 3.5rem); padding: clamp(1.75rem, 4vw, 3rem) calc(var(--gutter) * 0.5);
-  background: var(--gold-3); color: #1c0e29; border-radius: var(--round);
+  background: var(--gold-3); color: #1c0e29; border-radius: var(--round); --bezel: #170d22;
   --ink: #1c0e29; --soft: #3d2a10; --link: #1c0e29; --rule: #1c0e29;
 }
 .detour .strip { margin: 0; padding-inline: 0.25rem; scroll-padding-inline: 0; }
@@ -206,7 +211,7 @@ figcaption b { color: var(--ink); }
 
 /* ---- Limits ---- */
 
-.limits { background: var(--aubergine); color: var(--aubergine-text); display: grid; --link: #ff9ccf; }
+.limits { background: var(--limits); color: var(--aubergine-text); display: grid; --link: #ff9ccf; }
 .limits-list { padding: clamp(4rem, 8vw, 7rem) var(--gutter); }
 .limits .lead { margin-top: 1.5rem; max-width: 36rem; color: var(--aubergine-soft); }
 .limits dl { margin-top: 2.5rem; max-width: 46rem; }
