@@ -35,7 +35,8 @@ import net.alanc.touchlatch.settings.SettingsActivity
  * - A see-through window over the whole screen, the shield, takes any touch that gets past that: Android doesn't let a
  *   service capture touch while a screen reader explores by touch.
  *
- * Android undoes both when this process ends, so a crash never leaves touch blocked.
+ * Android undoes both when this process ends, and a restarted service begins by letting go, so a crash never leaves
+ * touch blocked.
  *
  * TouchLatch steps aside on the phone's own lock screen, and for the power menu and the emergency calls it leads to, so
  * that unlocking the phone, turning it off and getting help always work.
@@ -56,6 +57,9 @@ class TouchLatchService : AccessibilityService() {
     /** The screen is off, or on the phone's own lock screen. */
     private var phoneLocked = false
 
+    /** What Android was last told to send here; null until it was told anything. */
+    private var reception: Reception? = null
+
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             phoneLocked = when (intent.action) {
@@ -69,6 +73,9 @@ class TouchLatchService : AccessibilityService() {
     }
 
     override fun onServiceConnected() {
+        // First of all: after a crash while locked, Android restarts the service still set to take every touch.
+        reception = null
+        configureService(capture = false, watchWindows = false)
         code = CodeStore(this)
         lock = LockController(code, HandlerTimer(), Config.ENTRY_TIMEOUT_MS) { render() }
         shield = OverlayWindow(this, View(this), LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
@@ -173,15 +180,24 @@ class TouchLatchService : AccessibilityService() {
         if (blocking && !padlockShown || entering && !entryShown) lock.release()
     }
 
+    /**
+     * Tells Android what to send here. Compared with what was last sent, never with what [getServiceInfo] says: after a
+     * crash that reads as cleared while Android still goes by the old settings.
+     */
     private fun configureService(capture: Boolean, watchWindows: Boolean) {
-        val sources = if (capture) TOUCH_SOURCES else 0
-        val events = if (watchWindows) AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED else 0
+        val wanted = Reception(
+            touches = if (capture) TOUCH_SOURCES else 0,
+            events = if (watchWindows) AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED else 0,
+        )
+        if (wanted == reception) return
         val info = serviceInfo ?: return
-        if (info.motionEventSources == sources && info.eventTypes == events) return
-        info.motionEventSources = sources
-        info.eventTypes = events
+        info.motionEventSources = wanted.touches
+        info.eventTypes = wanted.events
         serviceInfo = info
+        reception = wanted
     }
+
+    private data class Reception(val touches: Int, val events: Int)
 
     companion object {
         private const val TOUCH_SOURCES = InputDevice.SOURCE_TOUCHSCREEN or InputDevice.SOURCE_STYLUS or InputDevice.SOURCE_MOUSE
