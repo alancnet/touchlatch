@@ -354,7 +354,7 @@
       </div>
       <div>
         <h3>Your screen</h3>
-        <p>It doesn’t read it. The app <a href="https://github.com/alancnet/touchlatch/blob/main/app/src/main/res/xml/accessibility_service.xml">tells Android it won’t retrieve window content</a>, so Android doesn’t give it any. While locked, Android tells it when a window opens. It looks only at the <a href="https://github.com/alancnet/touchlatch/blob/main/app/src/main/java/net/alanc/touchlatch/lock/EmergencyWatch.kt">app’s and window’s names</a>, to step aside for the power menu and emergency calls.</p>
+        <p>It doesn’t read it. It never asks Android for <a href="https://github.com/alancnet/touchlatch/blob/main/app/src/main/res/xml/accessibility_service.xml">what is in a window</a>. But while locked, Android tells it when a window opens, and that message can include the window’s text. TouchLatch looks only at the <a href="https://github.com/alancnet/touchlatch/blob/main/app/src/main/java/net/alanc/touchlatch/lock/EmergencyWatch.kt">app’s and window’s names</a>, to step aside for the power menu and emergency calls, and keeps nothing.</p>
       </div>
       <div>
         <h3>The internet</h3>

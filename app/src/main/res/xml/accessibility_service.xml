@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Never asks for window content. While locked, the service itself also asks to be told which window opens. -->
+<!-- Never asks for window content. While locked, the service itself also asks to be told which window opens.
+     That message can include the window's text; only the app and window names in it are looked at. -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:canRetrieveWindowContent="false"
     android:description="@string/service_description"
