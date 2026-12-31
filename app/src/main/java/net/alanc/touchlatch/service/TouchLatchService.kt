@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.res.Configuration
+import android.os.Process
 import android.telecom.TelecomManager
 import android.view.InputDevice
 import android.view.MotionEvent
@@ -35,8 +36,8 @@ import net.alanc.touchlatch.settings.SettingsActivity
  * - A see-through window over the whole screen, the shield, takes any touch that gets past that: Android doesn't let a
  *   service capture touch while a screen reader explores by touch.
  *
- * Android undoes both when this process ends, and a restarted service begins by letting go, so a crash never leaves
- * touch blocked.
+ * Android undoes both when this process ends. A crash ends it at once ([onCreate]), and a restarted service begins by
+ * letting go ([onServiceConnected]), so a crash clears the lock.
  *
  * TouchLatch steps aside on the phone's own lock screen, and for the power menu and the emergency calls it leads to, so
  * that unlocking the phone, turning it off and getting help always work.
@@ -70,6 +71,15 @@ class TouchLatchService : AccessibilityService() {
             emergency.reset()
             render()
         }
+    }
+
+    /**
+     * Ends the process at once when it crashes. Left to Android, a second crash in a row would keep the dead process
+     * around behind a "keeps stopping" dialog, still taking every touch. The error is already in the system log by then.
+     */
+    override fun onCreate() {
+        super.onCreate()
+        Thread.setDefaultUncaughtExceptionHandler { _, _ -> Process.killProcess(Process.myPid()) }
     }
 
     override fun onServiceConnected() {
