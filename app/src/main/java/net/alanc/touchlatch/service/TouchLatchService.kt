@@ -72,6 +72,7 @@ class TouchLatchService : AccessibilityService() {
         menu = Menu(this)
         entry = EntryOverlay(this) { if (!lock.submit(it)) entry.reject() }
         touches = TouchRouter(entry, menu, padlock)
+        // Exported, as USER_PRESENT comes from the System UI app. Android lets no ordinary app send any of the three.
         registerReceiver(
             screenReceiver,
             IntentFilter().apply {
@@ -79,7 +80,7 @@ class TouchLatchService : AccessibilityService() {
                 addAction(Intent.ACTION_SCREEN_ON)
                 addAction(Intent.ACTION_USER_PRESENT)
             },
-            RECEIVER_NOT_EXPORTED,
+            RECEIVER_EXPORTED,
         )
         instance = this
         if (openWhenConnected) open()
